@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Kelas</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    html {
+      height: 100%;
+    }
+    .loading-spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #3b82f6;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      z-index: 1000;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body>
+  <div id="app" class="min-h-full flex flex-col"></div>
+  <script>
+    const defaultConfig = {
+      app_title: "Absensi Kelas",
+      class_name: "Kelas 10A",
+      teacher_name: "Nama Guru",
+      background_color: "#f0f9ff",
+      surface_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_action_color: "#3b82f6",
+      secondary_action_color: "#10b981"
+    };
+
+    let currentView = 'menu';
+    let allRecords = [];
+    let studentsList = [];
+    let attendanceRecords = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allRecords = data;
+        studentsList = data.filter(r => r.type === 'student');
+        attendanceRecords = data.filter(r => r.type === 'attendance');
+        renderCurrentView();
+      }
+    };
+
+    async function initApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        showToast("Gagal menginisialisasi aplikasi", "error");
+        return;
+      }
+      renderCurrentView();
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.style.background = type === "error" ? "#ef4444" : "#10b981";
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function setView(view) {
+      currentView = view;
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const app = document.getElementById('app');
+      
+      if (currentView === 'menu') {
+        app.innerHTML = renderMenu();
+      } else if (currentView === 'add-student') {
+        app.innerHTML = renderAddStudent();
+      } else if (currentView === 'attendance') {
+        app.innerHTML = renderAttendance();
+      } else if (currentView === 'recap') {
+        app.innerHTML = renderRecap();
+      }
+      
+      attachEventListeners();
+      applyConfig();
+    }
+
+    function renderMenu() {
+      const config = window.elementSdk?.config || defaultConfig;
+      return `
+        <div class="flex-1 p-6">
+          <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-6">
+              <h1 class="text-4xl font-bold mb-2" id="app-title">${config.app_title}</h1>
+              <p class="text-xl mb-1" id="class-name">${config.class_name}</p>
+              <p class="text-lg opacity-75" id="teacher-name">Guru: ${config.teacher_name}</p>
+              <div class="mt-4 flex gap-4 text-sm">
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-semibold">👥 ${studentsList.length} Siswa</span>
+                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-semibold">📝 ${attendanceRecords.length} Absensi</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button onclick="setView('add-student')" class="menu-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all transform hover:scale-105">
+                <div class="text-5xl mb-3">👤</div>
+                <h2 class="text-xl font-bold mb-1">Tambah Siswa</h2>
+                <p class="text-sm opacity-75">Daftarkan siswa baru</p>
+              </button>
+
+              <button onclick="setView('attendance')" class="menu-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all transform hover:scale-105">
+                <div class="text-5xl mb-3">✅</div>
+                <h2 class="text-xl font-bold mb-1">Absensi Siswa</h2>
+                <p class="text-sm opacity-75">Catat kehadiran hari ini</p>
+              </button>
+
+              <button onclick="setView('recap')" class="menu-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all transform hover:scale-105">
+                <div class="text-5xl mb-3">📊</div>
+                <h2 class="text-xl font-bold mb-1">Rekap Harian</h2>
+                <p class="text-sm opacity-75">Lihat rekap per hari</p>
+              </button>
+
+              <button onclick="sendRecapToWhatsApp()" class="menu-card bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-all transform hover:scale-105">
+                <div class="text-5xl mb-3">📱</div>
+                <h2 class="text-xl font-bold mb-1">Kirim Rekap</h2>
+                <p class="text-sm opacity-75">Kirim ke WhatsApp</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAddStudent() {
+      return `
+        <div class="flex-1 p-6">
+          <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <button onclick="setView('menu')" class="back-btn mb-4 px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-all">
+                ← Kembali
+              </button>
+              <h1 class="text-3xl font-bold mb-2">Tambah Siswa</h1>
+              <p class="opacity-75">Total ${studentsList.length} siswa terdaftar</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <h2 class="text-xl font-bold mb-4">Form Tambah Siswa</h2>
+              <form id="student-form" class="space-y-4">
+                <div>
+                  <label for="new-student-name" class="block text-sm font-semibold mb-2">Nama Siswa</label>
+                  <input type="text" id="new-student-name" required class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2" placeholder="Masukkan nama lengkap siswa">
+                </div>
+                <button type="submit" id="add-student-btn" class="submit-btn w-full py-3 rounded-xl font-bold text-white hover:opacity-90 transition-all flex items-center justify-center">
+                  <span id="add-student-text">Simpan Siswa</span>
+                  <div id="add-student-spinner" class="loading-spinner ml-2 hidden"></div>
+                </button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+              <h2 class="text-xl font-bold mb-4">Daftar Siswa (${studentsList.length})</h2>
+              <div id="students-list" class="space-y-2">
+                ${studentsList.length === 0 ? 
+                  '<p class="text-center py-8 opacity-50">Belum ada siswa terdaftar</p>' :
+                  studentsList.map((student, index) => `
+                    <div class="student-item border-2 rounded-xl p-4 flex justify-between items-center">
+                      <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold opacity-30">${index + 1}</span>
+                        <span class="font-semibold text-lg">${student.student_name}</span>
+                      </div>
+                      <button onclick="deleteStudent('${student.__backendId}')" class="delete-btn px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-all">
+                        🗑️ Hapus
+                      </button>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAttendance() {
+      const today = new Date().toISOString().split('T')[0];
+      const todayAttendance = attendanceRecords.filter(r => r.date === today);
+      
+      return `
+        <div class="flex-1 p-6">
+          <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <button onclick="setView('menu')" class="back-btn mb-4 px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-all">
+                ← Kembali
+              </button>
+              <h1 class="text-3xl font-bold mb-2">Absensi Siswa</h1>
+              <p class="opacity-75">${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+            </div>
+
+            ${studentsList.length === 0 ? `
+              <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-6 mb-6">
+                <p class="text-yellow-800 font-semibold">⚠️ Belum ada siswa terdaftar</p>
+                <p class="text-yellow-700 text-sm mt-1">Silakan tambah siswa terlebih dahulu di menu "Tambah Siswa"</p>
+              </div>
+            ` : `
+              <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4">Pilih Siswa</h2>
+                <form id="attendance-form" class="space-y-4">
+                  <div>
+                    <label for="student-select" class="block text-sm font-semibold mb-2">Nama Siswa</label>
+                    <select id="student-select" required class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2">
+                      <option value="">-- Pilih Siswa --</option>
+                      ${studentsList.map(student => `
+                        <option value="${student.student_name}">${student.student_name}</option>
+                      `).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="status" class="block text-sm font-semibold mb-2">Status Kehadiran</label>
+                    <select id="status" required class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2">
+                      <option value="Hadir">✅ Hadir</option>
+                      <option value="Sakit">🤒 Sakit</option>
+                      <option value="Izin">📝 Izin</option>
+                      <option value="Alpa">❌ Alpa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="notes" class="block text-sm font-semibold mb-2">Keterangan (Opsional)</label>
+                    <textarea id="notes" rows="3" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2" placeholder="Tambahkan keterangan jika diperlukan"></textarea>
+                  </div>
+                  <button type="submit" id="submit-attendance-btn" class="submit-btn w-full py-3 rounded-xl font-bold text-white hover:opacity-90 transition-all flex items-center justify-center">
+                    <span id="submit-attendance-text">Simpan Absensi</span>
+                    <div id="submit-attendance-spinner" class="loading-spinner ml-2 hidden"></div>
+                  </button>
+                </form>
+              </div>
+            `}
+
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+              <h2 class="text-xl font-bold mb-4">Absensi Hari Ini (${todayAttendance.length})</h2>
+              <div id="today-attendance" class="space-y-3">
+                ${todayAttendance.length === 0 ? 
+                  '<p class="text-center py-8 opacity-50">Belum ada absensi hari ini</p>' :
+                  todayAttendance.map(record => `
+                    <div class="attendance-item border-2 rounded-xl p-4 flex justify-between items-start">
+                      <div class="flex-1">
+                        <h3 class="font-bold text-lg">${record.student_name}</h3>
+                        <p class="opacity-75 text-sm">${getStatusEmoji(record.status)} ${record.status}</p>
+                        ${record.notes ? `<p class="text-sm mt-1 opacity-60">💬 ${record.notes}</p>` : ''}
+                        <p class="text-xs opacity-50 mt-1">${new Date(record.timestamp).toLocaleTimeString('id-ID')}</p>
+                      </div>
+                      <button onclick="deleteAttendance('${record.__backendId}')" class="delete-btn px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-all">
+                        🗑️ Hapus
+                      </button>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecap() {
+      const groupedByDate = {};
+      attendanceRecords.forEach(record => {
+        if (!groupedByDate[record.date]) {
+          groupedByDate[record.date] = [];
+        }
+        groupedByDate[record.date].push(record);
+      });
+
+      const sortedDates = Object.keys(groupedByDate).sort().reverse();
+
+      return `
+        <div class="flex-1 p-6">
+          <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+              <button onclick="setView('menu')" class="back-btn mb-4 px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-all">
+                ← Kembali
+              </button>
+              <h1 class="text-3xl font-bold mb-2">Rekap Harian</h1>
+              <p class="opacity-75">Total ${attendanceRecords.length} catatan absensi</p>
+            </div>
+
+            <div class="space-y-6">
+              ${sortedDates.length === 0 ?
+                '<div class="bg-white rounded-2xl shadow-lg p-8 text-center"><p class="opacity-50">Belum ada data absensi</p></div>' :
+                sortedDates.map(date => {
+                  const records = groupedByDate[date];
+                  const stats = {
+                    hadir: records.filter(r => r.status === 'Hadir').length,
+                    sakit: records.filter(r => r.status === 'Sakit').length,
+                    izin: records.filter(r => r.status === 'Izin').length,
+                    alpa: records.filter(r => r.status === 'Alpa').length
+                  };
+                  
+                  return `
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                      <h2 class="text-xl font-bold mb-4">${new Date(date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h2>
+                      
+                      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div class="stat-card p-4 rounded-xl text-center">
+                          <div class="text-3xl mb-1">✅</div>
+                          <div class="text-2xl font-bold">${stats.hadir}</div>
+                          <div class="text-sm opacity-75">Hadir</div>
+                        </div>
+                        <div class="stat-card p-4 rounded-xl text-center">
+                          <div class="text-3xl mb-1">🤒</div>
+                          <div class="text-2xl font-bold">${stats.sakit}</div>
+                          <div class="text-sm opacity-75">Sakit</div>
+                        </div>
+                        <div class="stat-card p-4 rounded-xl text-center">
+                          <div class="text-3xl mb-1">📝</div>
+                          <div class="text-2xl font-bold">${stats.izin}</div>
+                          <div class="text-sm opacity-75">Izin</div>
+                        </div>
+                        <div class="stat-card p-4 rounded-xl text-center">
+                          <div class="text-3xl mb-1">❌</div>
+                          <div class="text-2xl font-bold">${stats.alpa}</div>
+                          <div class="text-sm opacity-75">Alpa</div>
+                        </div>
+                      </div>
+
+                      <div class="space-y-2">
+                        ${records.map(record => `
+                          <div class="recap-item border rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                              <span class="font-semibold">${record.student_name}</span>
+                              <span class="opacity-75 text-sm ml-2">${getStatusEmoji(record.status)} ${record.status}</span>
+                              ${record.notes ? `<span class="text-xs opacity-60 ml-2">💬 ${record.notes}</span>` : ''}
+                            </div>
+                            <span class="text-xs opacity-50">${new Date(record.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getStatusEmoji(status) {
+      const emojis = {
+        'Hadir': '✅',
+        'Sakit': '🤒',
+        'Izin': '📝',
+        'Alpa': '❌'
+      };
+      return emojis[status] || '❓';
+    }
+
+    function attachEventListeners() {
+      const studentForm = document.getElementById('student-form');
+      if (studentForm) {
+        studentForm.addEventListener('submit', handleAddStudent);
+      }
+
+      const attendanceForm = document.getElementById('attendance-form');
+      if (attendanceForm) {
+        attendanceForm.addEventListener('submit', handleAddAttendance);
+      }
+    }
+
+    async function handleAddStudent(e) {
+      e.preventDefault();
+      
+      if (allRecords.length >= 999) {
+        showToast("Batas maksimum 999 data tercapai. Hapus beberapa data terlebih dahulu.", "error");
+        return;
+      }
+
+      const btn = document.getElementById('add-student-btn');
+      const text = document.getElementById('add-student-text');
+      const spinner = document.getElementById('add-student-spinner');
+      
+      btn.disabled = true;
+      text.textContent = 'Menyimpan...';
+      spinner.classList.remove('hidden');
+
+      const studentName = document.getElementById('new-student-name').value;
+
+      const newStudent = {
+        type: 'student',
+        student_name: studentName,
+        date: '',
+        status: '',
+        notes: '',
+        timestamp: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(newStudent);
+
+      btn.disabled = false;
+      text.textContent = 'Simpan Siswa';
+      spinner.classList.add('hidden');
+
+      if (result.isOk) {
+        showToast("Siswa berhasil ditambahkan!");
+        document.getElementById('student-form').reset();
+      } else {
+        showToast("Gagal menambahkan siswa. Silakan coba lagi.", "error");
+      }
+    }
+
+    async function handleAddAttendance(e) {
+      e.preventDefault();
+      
+      if (allRecords.length >= 999) {
+        showToast("Batas maksimum 999 data tercapai. Hapus beberapa data terlebih dahulu.", "error");
+        return;
+      }
+
+      const btn = document.getElementById('submit-attendance-btn');
+      const text = document.getElementById('submit-attendance-text');
+      const spinner = document.getElementById('submit-attendance-spinner');
+      
+      btn.disabled = true;
+      text.textContent = 'Menyimpan...';
+      spinner.classList.remove('hidden');
+
+      const studentName = document.getElementById('student-select').value;
+      const status = document.getElementById('status').value;
+      const notes = document.getElementById('notes').value;
+      const today = new Date().toISOString().split('T')[0];
+
+      const newAttendance = {
+        type: 'attendance',
+        student_name: studentName,
+        date: today,
+        status: status,
+        notes: notes,
+        timestamp: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(newAttendance);
+
+      btn.disabled = false;
+      text.textContent = 'Simpan Absensi';
+      spinner.classList.add('hidden');
+
+      if (result.isOk) {
+        showToast("Absensi berhasil disimpan!");
+        document.getElementById('attendance-form').reset();
+      } else {
+        showToast("Gagal menyimpan absensi. Silakan coba lagi.", "error");
+      }
+    }
+
+    async function deleteStudent(backendId) {
+      const record = allRecords.find(r => r.__backendId === backendId);
+      if (!record) return;
+
+      const confirmDiv = document.createElement('div');
+      confirmDiv.className = 'toast';
+      confirmDiv.style.background = '#f59e0b';
+      confirmDiv.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span>Hapus siswa ${record.student_name}?</span>
+          <button id="confirm-delete" class="px-3 py-1 bg-white text-gray-800 rounded font-semibold">Ya</button>
+          <button id="cancel-delete" class="px-3 py-1 bg-gray-200 text-gray-800 rounded font-semibold">Batal</button>
+        </div>
+      `;
+      document.body.appendChild(confirmDiv);
+
+      document.getElementById('confirm-delete').onclick = async () => {
+        confirmDiv.remove();
+        const result = await window.dataSdk.delete(record);
+        if (result.isOk) {
+          showToast("Siswa berhasil dihapus!");
+        } else {
+          showToast("Gagal menghapus siswa.", "error");
+        }
+      };
+
+      document.getElementById('cancel-delete').onclick = () => {
+        confirmDiv.remove();
+      };
+
+      setTimeout(() => confirmDiv.remove(), 5000);
+    }
+
+    async function deleteAttendance(backendId) {
+      const record = allRecords.find(r => r.__backendId === backendId);
+      if (!record) return;
+
+      const confirmDiv = document.createElement('div');
+      confirmDiv.className = 'toast';
+      confirmDiv.style.background = '#f59e0b';
+      confirmDiv.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span>Hapus absensi ${record.student_name}?</span>
+          <button id="confirm-delete-att" class="px-3 py-1 bg-white text-gray-800 rounded font-semibold">Ya</button>
+          <button id="cancel-delete-att" class="px-3 py-1 bg-gray-200 text-gray-800 rounded font-semibold">Batal</button>
+        </div>
+      `;
+      document.body.appendChild(confirmDiv);
+
+      document.getElementById('confirm-delete-att').onclick = async () => {
+        confirmDiv.remove();
+        const result = await window.dataSdk.delete(record);
+        if (result.isOk) {
+          showToast("Absensi berhasil dihapus!");
+        } else {
+          showToast("Gagal menghapus absensi.", "error");
+        }
+      };
+
+      document.getElementById('cancel-delete-att').onclick = () => {
+        confirmDiv.remove();
+      };
+
+      setTimeout(() => confirmDiv.remove(), 5000);
+    }
+
+    function sendRecapToWhatsApp() {
+      const config = window.elementSdk?.config || defaultConfig;
+      
+      if (attendanceRecords.length === 0) {
+        showToast("Belum ada data absensi untuk dikirim", "error");
+        return;
+      }
+
+      const groupedByDate = {};
+      attendanceRecords.forEach(record => {
+        if (!groupedByDate[record.date]) {
+          groupedByDate[record.date] = [];
+        }
+        groupedByDate[record.date].push(record);
+      });
+
+      const sortedDates = Object.keys(groupedByDate).sort().reverse();
+
+      let message = `*${config.app_title}*%0A`;
+      message += `${config.class_name}%0A`;
+      message += `Guru: ${config.teacher_name}%0A`;
+      message += `%0A━━━━━━━━━━━━━━━━━━━━%0A%0A`;
+
+      sortedDates.forEach(date => {
+        const records = groupedByDate[date];
+        const dateFormatted = new Date(date).toLocaleDateString('id-ID', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+
+        const stats = {
+          hadir: records.filter(r => r.status === 'Hadir').length,
+          sakit: records.filter(r => r.status === 'Sakit').length,
+          izin: records.filter(r => r.status === 'Izin').length,
+          alpa: records.filter(r => r.status === 'Alpa').length
+        };
+
+        message += `📅 *${dateFormatted}*%0A`;
+        message += `✅ Hadir: ${stats.hadir}%0A`;
+        message += `🤒 Sakit: ${stats.sakit}%0A`;
+        message += `📝 Izin: ${stats.izin}%0A`;
+        message += `❌ Alpa: ${stats.alpa}%0A`;
+        message += `%0A*Detail:*%0A`;
+
+        records.forEach(record => {
+          message += `• ${record.student_name} - ${record.status}`;
+          if (record.notes) {
+            message += ` (${record.notes})`;
+          }
+          message += `%0A`;
+        });
+
+        message += `%0A`;
+      });
+
+      message += `━━━━━━━━━━━━━━━━━━━━%0A`;
+      message += `Total Absensi: ${attendanceRecords.length}%0A`;
+      message += `Total Siswa: ${studentsList.length}`;
+
+      const whatsappUrl = `https://wa.me/6285641121918?text=${message}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      showToast("Membuka WhatsApp...");
+    }
+
+    async function onConfigChange(config) {
+      const appTitle = document.getElementById('app-title');
+      const className = document.getElementById('class-name');
+      const teacherName = document.getElementById('teacher-name');
+
+      if (appTitle) appTitle.textContent = config.app_title || defaultConfig.app_title;
+      if (className) className.textContent = config.class_name || defaultConfig.class_name;
+      if (teacherName) teacherName.textContent = `Guru: ${config.teacher_name || defaultConfig.teacher_name}`;
+
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.body.style.background = backgroundColor;
+      document.body.style.color = textColor;
+
+      const menuCards = document.querySelectorAll('.menu-card');
+      menuCards.forEach(card => {
+        card.style.background = surfaceColor;
+        card.style.color = textColor;
+      });
+
+      const submitBtns = document.querySelectorAll('.submit-btn');
+      submitBtns.forEach(btn => {
+        btn.style.background = primaryColor;
+      });
+
+      const backBtns = document.querySelectorAll('.back-btn');
+      backBtns.forEach(btn => {
+        btn.style.background = secondaryColor;
+        btn.style.color = '#ffffff';
+      });
+
+      const deleteBtns = document.querySelectorAll('.delete-btn');
+      deleteBtns.forEach(btn => {
+        btn.style.background = '#fee2e2';
+        btn.style.color = '#dc2626';
+      });
+
+      const items = document.querySelectorAll('.student-item, .attendance-item, .recap-item');
+      items.forEach(item => {
+        item.style.borderColor = textColor + '20';
+      });
+
+      const statCards = document.querySelectorAll('.stat-card');
+      statCards.forEach(card => {
+        card.style.background = backgroundColor;
+      });
+
+      const inputs = document.querySelectorAll('input, select, textarea');
+      inputs.forEach(input => {
+        input.style.borderColor = textColor + '30';
+        input.style.color = textColor;
+      });
+    }
+
+    function applyConfig() {
+      const config = window.elementSdk?.config || defaultConfig;
+      onConfigChange(config);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["app_title", config.app_title || defaultConfig.app_title],
+          ["class_name", config.class_name || defaultConfig.class_name],
+          ["teacher_name", config.teacher_name || defaultConfig.teacher_name]
+        ])
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99ca8019e24a8228',t:'MTc2MjgyOTYxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

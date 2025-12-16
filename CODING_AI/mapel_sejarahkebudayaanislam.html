@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Game Edukasi — Sejarah Kebudayaan Islam (SKI)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .drag-ghost { opacity: .7; transform: scale(1.02); }
+    .drop-target { outline: 2px dashed rgba(255,255,255,.6); outline-offset: 6px; }
+    .no-select { user-select: none; -webkit-user-select: none; -ms-user-select: none; }
+    .fade-enter { opacity: 0; transform: translateY(8px); }
+    .fade-enter-active { transition: all .35s ease; opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-700 text-white antialiased">
+  <div class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 md:mb-8">
+      <div class="flex items-center gap-3">
+        <!-- Simple crescent + book SVG -->
+        <svg class="w-10 h-10 md:w-12 md:h-12 text-white/95" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M40 8a20 20 0 1020 20 16 16 0 01-20-20z" stroke="currentColor" stroke-width="2"/>
+          <path d="M10 40c0-4 6-6 12-6s12 2 12 6v12c0-4-6-6-12-6s-12 2-12 6z" fill="currentColor" opacity=".2"/>
+          <path d="M22 34c6 0 12 2 12 6v12M22 34c-6 0-12 2-12 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="text-xl md:text-3xl font-bold leading-tight">Game Edukasi — Sejarah Kebudayaan Islam</h1>
+          <p class="text-white/85 text-sm md:text-base">Kelas X SMK • Peristiwa, Tokoh, dan Warisan Peradaban</p>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur rounded-full px-4 py-2">
+        <span class="text-sm">Skor:</span>
+        <strong id="topScore" class="text-lg">0</strong>
+        <span class="text-sm text-white/70">Terbaik</span>
+      </div>
+    </header>
+
+    <!-- Progress + Controls -->
+    <section class="mb-6">
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-4 md:p-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4">
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm md:text-base">Progres Level</span>
+              <span id="progressLabel" class="text-sm md:text-base font-semibold">0%</span>
+            </div>
+            <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden">
+              <div id="progressBar" class="h-3 bg-amber-300 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <input id="playerName" maxlength="18" class="px-3 py-2 rounded-xl bg-white/15 placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 text-sm md:text-base" placeholder="Nama Anda (opsional)"/>
+            <button id="startBtn" class="px-4 md:px-5 py-2 md:py-2.5 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition">Mulai Main</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+      <div class="bg-white/10 rounded-2xl p-4">
+        <p class="text-white/70 text-xs">Skor Saat Ini</p>
+        <p id="scoreNow" class="text-2xl md:text-3xl font-bold">0</p>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-4">
+        <p class="text-white/70 text-xs">Level</p>
+        <p id="levelNow" class="text-2xl md:text-3xl font-bold">-</p>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-4">
+        <p class="text-white/70 text-xs">Sisa Nyawa</p>
+        <p id="livesNow" class="text-2xl md:text-3xl font-bold">3</p>
+      </div>
+      <div class="bg-white/10 rounded-2xl p-4">
+        <p class="text-white/70 text-xs">Waktu</p>
+        <p id="timeNow" class="text-2xl md:text-3xl font-bold">00:00</p>
+      </div>
+    </section>
+
+    <!-- Game Card -->
+    <main id="gameCard" class="bg-white/10 backdrop-blur rounded-3xl p-5 md:p-8 shadow-xl">
+      <!-- Intro -->
+      <div id="intro" class="space-y-4 md:space-y-5">
+        <h2 class="text-2xl md:text-3xl font-extrabold">Selamat Datang! 🌙</h2>
+        <p class="text-white/90">Game ini membantu memahami peristiwa penting, tokoh, dan warisan peradaban dalam Sejarah Kebudayaan Islam. Kumpulkan poin dan pahami pembahasannya.</p>
+        <ul class="text-white/90 list-disc pl-5 space-y-1">
+          <li>Jawab benar untuk menambah skor.</li>
+          <li>Gunakan Hint jika perlu (skor berkurang sedikit).</li>
+          <li>Tiap level punya gaya tantangan berbeda.</li>
+        </ul>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="startPrimary" class="px-5 py-3 rounded-xl bg-emerald-300 text-emerald-950 font-semibold hover:bg-emerald-200 active:scale-[.98] transition">Mulai Sekarang</button>
+          <button id="howBtn" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[.98] transition font-medium">Cara Main</button>
+        </div>
+      </div>
+
+      <!-- Level Container -->
+      <div id="levelContainer" class="hidden"></div>
+
+      <!-- End -->
+      <div id="endScreen" class="hidden space-y-4">
+        <h2 class="text-2xl md:text-3xl font-extrabold">Selesai! 🎉</h2>
+        <p id="endSummary" class="text-white/90"></p>
+        <div class="flex flex-wrap gap-3">
+          <button id="restartBtn" class="px-5 py-3 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition">Main Lagi</button>
+          <button id="reviewBtn" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[.98] transition">Lihat Pembahasan</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-white/75 text-sm">
+      Canva Code • Game SKI interaktif • Bisa dipublikasikan sebagai Website dari Canva
+    </footer>
+  </div>
+
+  <script>
+    // State
+    const state = {
+      player: '',
+      levelIndex: 0,
+      score: 0,
+      lives: 3,
+      startTime: null,
+      timerId: null,
+      usedHints: 0,
+      answers: []
+    };
+
+    // Level Data
+    const LEVELS = [
+      // Level 1 — Kuiz dasar
+      {
+        key: 'dasar',
+        title: 'Level 1 — Pengetahuan Dasar SKI',
+        type: 'quiz',
+        hint: 'Ingat: Hijrah terjadi pada 622 M; Khulafaur Rasyidin dimulai dari Abu Bakar.',
+        pointsPerCorrect: 25,
+        questions: [
+          {
+            q: 'Apa fokus utama pelajaran Sejarah Kebudayaan Islam (SKI)?',
+            options: [
+              'Teori fisika modern',
+              'Perkembangan sejarah, tokoh, dan peradaban Islam',
+              'Bahasa pemrograman',
+              'Ilmu biologi dasar'
+            ],
+            a: 1,
+            explain: 'SKI mempelajari peristiwa sejarah, tokoh, dan warisan peradaban Islam.'
+          },
+          {
+            q: 'Peristiwa Hijrah Nabi Muhammad SAW ke Madinah terjadi pada tahun?',
+            options: ['610 M', '622 M', '630 M', '632 M'],
+            a: 1,
+            explain: 'Hijrah ke Madinah terjadi pada 622 M dan menjadi awal penanggalan Hijriah.'
+          },
+          {
+            q: 'Urutan awal Khulafaur Rasyidin yang benar adalah?',
+            options: [
+              'Ali — Umar — Utsman — Abu Bakar',
+              'Umar — Abu Bakar — Utsman — Ali',
+              'Abu Bakar — Umar — Utsman — Ali',
+              'Utsman — Ali — Umar — Abu Bakar'
+            ],
+            a: 2,
+            explain: 'Urutan: Abu Bakar, Umar, Utsman, Ali.'
+          }
+        ]
+      },
+      // Level 2 — Urutkan Peristiwa (timeline)
+      {
+        key: 'timeline',
+        title: 'Level 2 — Urutkan Peristiwa Penting',
+        type: 'order',
+        hint: 'Mulai dari Hijrah, kemudian perjanjian, pembebasan Makkah, lalu wafat Nabi.',
+        pointsPerCorrect: 60,
+        steps: [
+          'Hijrah ke Madinah (622 M)',
+          'Perjanjian Hudaibiyah (628 M)',
+          'Fathu Makkah (630 M)',
+          'Wafat Nabi Muhammad SAW (632 M)'
+        ],
+        correctOrder: [
+          'Hijrah ke Madinah (622 M)',
+          'Perjanjian Hudaibiyah (628 M)',
+          'Fathu Makkah (630 M)',
+          'Wafat Nabi Muhammad SAW (632 M)'
+        ]
+      },
+      // Level 3 — Cocokkan Tokoh & Bidang
+      {
+        key: 'tokoh',
+        title: 'Level 3 — Cocokkan Tokoh dan Bidangnya',
+        type: 'match',
+        hint: 'Ingat tokoh: Al-Khwarizmi (aljabar), Ibnu Sina (kedokteran), Al-Ghazali (tasawuf), Ibnu Khaldun (sejarah).',
+        pointsPerCorrect: 15,
+        pairs: [
+          { id: 'khw', left: 'Al-Khwarizmi', right: 'Aljabar & Aritmetika' },
+          { id: 'sina', left: 'Ibnu Sina', right: 'Kedokteran' },
+          { id: 'ghz', left: 'Imam Al-Ghazali', right: 'Tasawuf & Etika' },
+          { id: 'khaldun', left: 'Ibnu Khaldun', right: 'Sejarah & Sosiologi' }
+        ]
+      },
+      // Level 4 — Pahami Deskripsi Warisan
+      {
+        key: 'warisan',
+        title: 'Level 4 — Identifikasi Warisan Peradaban',
+        type: 'logic',
+        hint: 'Perhatikan kata kunci: rumah sakit, observatorium, perpustakaan, dan terjemahan ilmu.',
+        pointsPerCorrect: 25,
+        tasks: [
+          {
+            expr: 'Institusi yang berkembang pesat di era Islam Klasik: bimaristan, berperan sebagai…',
+            options: ['Rumah sakit dan pusat pendidikan kedokteran', 'Gudang senjata', 'Pasar kain', 'Rumah ibadah khusus'],
+            a: 0,
+            explain: 'Bimaristan adalah rumah sakit dan pusat pendidikan kedokteran di dunia Islam.'
+          },
+          {
+            expr: 'Baitul Hikmah di Baghdad terkenal sebagai…',
+            options: ['Istana raja', 'Pusat penerjemahan, perpustakaan, dan penelitian', 'Markas militer', 'Pusat perdagangan rempah'],
+            a: 1,
+            explain: 'Baitul Hikmah menjadi pusat ilmu: penerjemahan, perpustakaan, dan riset.'
+          },
+          {
+            expr: 'Observatorium Maragha dan Samarkand berperan besar dalam bidang…',
+            options: ['Kimia kuliner', 'Astronomi dan matematika', 'Pertanian padi', 'Arsitektur kayu'],
+            a: 1,
+            explain: 'Observatorium tersebut melahirkan karya astronomi dan perhitungan matematika.'
+          }
+        ]
+      }
+    ];
+
+    // Elements
+    const startBtn = document.getElementById('startBtn');
+    const startPrimary = document.getElementById('startPrimary');
+    const howBtn = document.getElementById('howBtn');
+    const playerNameEl = document.getElementById('playerName');
+    const topScoreEl = document.getElementById('topScore');
+    const scoreNowEl = document.getElementById('scoreNow');
+    const levelNowEl = document.getElementById('levelNow');
+    const livesNowEl = document.getElementById('livesNow');
+    const timeNowEl = document.getElementById('timeNow');
+    const introEl = document.getElementById('intro');
+    const levelContainer = document.getElementById('levelContainer');
+    const endScreen = document.getElementById('endScreen');
+    const endSummary = document.getElementById('endSummary');
+    const restartBtn = document.getElementById('restartBtn');
+    const reviewBtn = document.getElementById('reviewBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressLabel = document.getElementById('progressLabel');
+
+    // Utils
+    function fmtTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const mm = String(Math.floor(s / 60)).padStart(2,'0');
+      const ss = String(s % 60).padStart(2,'0');
+      return `${mm}:${ss}`;
+    }
+    function updateHeader() {
+      scoreNowEl.textContent = state.score;
+      levelNowEl.textContent = state.levelIndex + 1 <= LEVELS.length ? (state.levelIndex + 1) : 'Selesai';
+      livesNowEl.textContent = state.lives;
+      const elapsed = state.startTime ? (Date.now() - state.startTime) : 0;
+      timeNowEl.textContent = fmtTime(elapsed);
+      const pct = Math.round((Math.min(state.levelIndex, LEVELS.length) / LEVELS.length) * 100);
+      progressBar.style.width = pct + '%';
+      progressLabel.textContent = pct + '%';
+    }
+    function startTimer() {
+      stopTimer();
+      state.timerId = setInterval(updateHeader, 1000);
+    }
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+    function saveTopScore() {
+      const best = Number(localStorage.getItem('cc_ski_best') || 0);
+      if (state.score > best) localStorage.setItem('cc_ski_best', String(state.score));
+      topScoreEl.textContent = localStorage.getItem('cc_ski_best') || '0';
+    }
+    function fadeIn(el) {
+      el.classList.add('fade-enter');
+      requestAnimationFrame(() => {
+        el.classList.add('fade-enter-active');
+        el.classList.remove('fade-enter');
+        setTimeout(() => el.classList.remove('fade-enter-active'), 400);
+      });
+    }
+    function toast(text) {
+      const t = document.createElement('div');
+      t.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-50 bg-emerald-900/90 backdrop-blur text-white px-4 py-2 rounded-xl shadow-lg';
+      t.textContent = text;
+      document.body.appendChild(t);
+      setTimeout(() => {
+        t.style.transition = 'all .35s ease';
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, 8px)';
+        setTimeout(() => t.remove(), 350);
+      }, 1500);
+    }
+
+    // Flow
+    function resetGame() {
+      state.player = (playerNameEl.value || '').trim();
+      state.levelIndex = 0;
+      state.score = 0;
+      state.lives = 3;
+      state.usedHints = 0;
+      state.answers = [];
+      state.startTime = Date.now();
+      updateHeader();
+      startTimer();
+
+      introEl.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      levelContainer.classList.remove('hidden');
+      renderCurrentLevel();
+    }
+    function endGame() {
+      stopTimer();
+      levelContainer.classList.add('hidden');
+      endScreen.classList.remove('hidden');
+      const totalTime = fmtTime(Date.now() - state.startTime);
+      const name = state.player ? `, ${state.player}` : '';
+      endSummary.innerHTML = `Skor akhir${name}: <b>${state.score}</b> • Waktu: <b>${totalTime}</b> • Hint dipakai: <b>${state.usedHints}</b>`;
+      saveTopScore();
+      fadeIn(endScreen);
+    }
+    function nextLevel() {
+      state.levelIndex++;
+      updateHeader();
+      if (state.levelIndex >= LEVELS.length) {
+        endGame();
+      } else {
+        renderCurrentLevel();
+      }
+    }
+    function useHint(cost=5) {
+      state.usedHints++;
+      state.score = Math.max(0, state.score - cost);
+      updateHeader();
+    }
+
+    // Render
+    function renderCurrentLevel() {
+      const L = LEVELS[state.levelIndex];
+      levelContainer.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-5';
+
+      // Header row
+      const header = document.createElement('div');
+      header.className = 'flex flex-col md:flex-row md:items-center md:justify-between gap-3';
+      header.innerHTML = `
+        <div>
+          <h3 class="text-xl md:text-2xl font-extrabold">${L.title}</h3>
+          <p class="text-white/85 text-sm">Kerjakan tantangan berikut untuk mendapatkan poin.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="hintBtn" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[.98] transition">Hint</button>
+          <button id="skipBtn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[.98] transition">Lewati (−1 nyawa)</button>
+        </div>
+      `;
+      wrap.appendChild(header);
+
+      if (L.type === 'quiz') wrap.appendChild(renderQuiz(L));
+      if (L.type === 'order') wrap.appendChild(renderOrder(L));
+      if (L.type === 'match') wrap.appendChild(renderMatch(L));
+      if (L.type === 'logic') wrap.appendChild(renderLogic(L));
+
+      levelContainer.appendChild(wrap);
+      fadeIn(levelContainer);
+
+      // Controls
+      document.getElementById('hintBtn').onclick = () => { useHint(5); toast(L.hint); };
+      document.getElementById('skipBtn').onclick = () => {
+        if (state.lives <= 0) { endGame(); return; }
+        state.lives = Math.max(0, state.lives - 1);
+        state.answers.push({ level: L.key, result: 'lewat', points: 0, explain: 'Level dilewati.' });
+        updateHeader();
+        if (state.lives <= 0) { endGame(); return; }
+        nextLevel();
+      };
+      updateHeader();
+    }
+
+    // Components
+    function renderQuiz(L) {
+      const box = document.createElement('div');
+      box.className = 'grid gap-5';
+      L.questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+        const opts = q.options.map((op, i) => `
+          <label class="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-xl">
+            <input type="radio" name="q${idx}" value="${i}" class="accent-amber-300">
+            <span>${op}</span>
+          </label>
+        `).join('');
+        card.innerHTML = `
+          <p class="font-semibold mb-3">${idx+1}. ${q.q}</p>
+          <div class="grid gap-2">${opts}</div>
+          <p class="mt-3 text-sm text-white/80 hidden" id="exp${idx}"></p>
+        `;
+        box.appendChild(card);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap items-center gap-3';
+      actions.innerHTML = `
+        <button id="submitQuiz" class="px-5 py-3 rounded-xl bg-emerald-300 text-emerald-950 font-semibold hover:bg-emerald-200 active:scale-[.98] transition">Periksa Jawaban</button>
+        <button id="nextQuiz" class="px-5 py-3 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition hidden">Lanjut Level</button>
+        <span id="quizResult" class="text-white/90"></span>
+      `;
+      box.appendChild(actions);
+
+      setTimeout(() => {
+        document.getElementById('submitQuiz').onclick = () => {
+          let correct = 0;
+          L.questions.forEach((q, idx) => {
+            const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+            const explainEl = document.getElementById(`exp${idx}`);
+            if (chosen && Number(chosen.value) === q.a) {
+              correct++;
+              explainEl.textContent = 'Benar! ' + q.explain;
+              explainEl.classList.remove('hidden');
+              explainEl.classList.add('text-emerald-200');
+              explainEl.classList.remove('text-red-200');
+            } else {
+              explainEl.textContent = 'Kurang tepat. ' + q.explain;
+              explainEl.classList.remove('hidden');
+              explainEl.classList.add('text-red-200');
+              explainEl.classList.remove('text-emerald-200');
+            }
+          });
+          const points = correct * L.pointsPerCorrect;
+          state.score += points;
+          updateHeader();
+
+          const res = document.getElementById('quizResult');
+          res.innerHTML = `Benar: <b>${correct}</b> dari ${L.questions.length} • +${points} poin`;
+          document.getElementById('submitQuiz').classList.add('hidden');
+          document.getElementById('nextQuiz').classList.remove('hidden');
+
+          state.answers.push({ level: L.key, result: `${correct}/${L.questions.length}`, points, explain: 'Pembahasan per soal ditampilkan.' });
+        };
+        document.getElementById('nextQuiz').onclick = nextLevel;
+      });
+
+      return box;
+    }
+
+    function renderOrder(L) {
+      const box = document.createElement('div');
+      box.className = 'grid md:grid-cols-2 gap-5 items-start';
+
+      const left = document.createElement('div');
+      left.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+      left.innerHTML = `
+        <p class="font-semibold mb-3">Susun peristiwa sesuai urutan tahun:</p>
+        <div id="pool" class="grid gap-2"></div>
+      `;
+
+      const right = document.createElement('div');
+      right.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+      right.innerHTML = `
+        <p class="font-semibold mb-3">Urutan Kamu:</p>
+        <ol id="drop" class="grid gap-2" aria-label="Urutan kamu"></ol>
+        <div class="flex flex-wrap gap-3 mt-4">
+          <button id="checkOrder" class="px-5 py-3 rounded-xl bg-emerald-300 text-emerald-950 font-semibold hover:bg-emerald-200 active:scale-[.98] transition">Periksa Urutan</button>
+          <button id="shuffleOrder" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[.98] transition">Acak</button>
+          <button id="resetOrder" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[.98] transition">Reset</button>
+          <button id="nextOrder" class="px-5 py-3 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition hidden">Lanjut Level</button>
+        </div>
+        <p id="orderResult" class="mt-3 text-white/90"></p>
+        <p id="orderExplain" class="mt-2 text-sm text-white/80 hidden"></p>
+      `;
+      box.appendChild(left);
+      box.appendChild(right);
+
+      // Data & draw
+      const items = [...L.steps].map((t, i) => ({ id: 's' + i, text: t }));
+
+      function drawPool() {
+        const pool = left.querySelector('#pool');
+        pool.innerHTML = '';
+        items.forEach(it => {
+          const el = document.createElement('div');
+          el.className = 'no-select cursor-move bg-white/5 hover:bg-white/10 p-3 rounded-xl flex items-center gap-2';
+          el.draggable = true;
+          el.dataset.id = it.id;
+          el.innerHTML = `
+            <span class="w-6 h-6 grid place-content-center rounded-lg bg-white/10">🧩</span>
+            <span>${it.text}</span>
+            <button aria-label="Tambah ke urutan" class="ml-auto px-2 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20">Tambah</button>
+          `;
+          setupDrag(el);
+          el.querySelector('button').onclick = () => addToDrop(it.id, it.text);
+          pool.appendChild(el);
+        });
+      }
+
+      function setupDrag(el) {
+        el.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({ id: el.dataset.id, text: el.innerText.trim() }));
+          el.classList.add('drag-ghost');
+        });
+        el.addEventListener('dragend', () => el.classList.remove('drag-ghost'));
+      }
+
+      function setupDropZone(zone) {
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drop-target'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drop-target'));
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drop-target');
+          let data;
+          try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+          const found = items.find(x => x.id === data.id);
+          addToDrop(data.id, found ? found.text : data.text);
+        });
+      }
+
+      function addToDrop(id, text) {
+        const drop = right.querySelector('#drop');
+        // prevent duplicate same id in list
+        if ([...drop.children].some(li => li.dataset.id === id)) { toast('Sudah ditambahkan'); return; }
+        const li = document.createElement('li');
+        li.className = 'bg-white/5 p-3 rounded-xl flex items-center gap-2';
+        li.dataset.id = id;
+        li.innerHTML = `
+          <span class="w-7 h-7 grid place-content-center rounded-lg bg-amber-300/90 text-emerald-900 font-bold"></span>
+          <span class="flex-1">${text}</span>
+          <div class="flex items-center gap-1">
+            <button class="px-2 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20" aria-label="Naik">▲</button>
+            <button class="px-2 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20" aria-label="Turun">▼</button>
+            <button class="px-2 py-1 text-xs rounded-lg bg-white/10 hover:bg-white/20" aria-label="Hapus">✕</button>
+          </div>
+        `;
+        const up = li.children[2].children[0];
+        const down = li.children[2].children[1];
+        const del = li.children[2].children[2];
+        const dropZone = right.querySelector('#drop');
+        up.onclick = () => { if (li.previousElementSibling) dropZone.insertBefore(li, li.previousElementSibling); renumber(); };
+        down.onclick = () => { if (li.nextElementSibling) dropZone.insertBefore(li.nextElementSibling, li); renumber(); };
+        del.onclick = () => { li.remove(); renumber(); };
+        dropZone.appendChild(li);
+        renumber();
+      }
+
+      function renumber() {
+        const drop = right.querySelector('#drop');
+        [...drop.children].forEach((li, i) => li.children[0].textContent = i + 1);
+      }
+
+      function checkOrder() {
+        const chosen = [...right.querySelectorAll('#drop > li')].map(li => li.dataset.id);
+        const mapText = Object.fromEntries(items.map(i => [i.id, i.text]));
+        const chosenText = chosen.map(id => mapText[id]);
+        const ok = JSON.stringify(chosenText) === JSON.stringify(L.correctOrder);
+        const resultEl = document.getElementById('orderResult');
+        const explainEl = document.getElementById('orderExplain');
+
+        if (ok) {
+          state.score += L.pointsPerCorrect;
+          resultEl.innerHTML = `Mantap! Urutanmu tepat. +${L.pointsPerCorrect} poin 🎯`;
+          explainEl.textContent = 'Urutan kronologis membantu memahami konteks peristiwa dalam SKI.';
+          explainEl.classList.remove('hidden');
+          right.querySelector('#checkOrder').classList.add('hidden');
+          right.querySelector('#nextOrder').classList.remove('hidden');
+          state.answers.push({ level: L.key, result: 'benar', points: L.pointsPerCorrect, explain: 'Urutan sesuai kronologi.' });
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          resultEl.innerHTML = `Belum tepat. Coba urutkan lagi. Nyawa -1`;
+          explainEl.textContent = 'Mulai dari Hijrah (622 M), lanjut Hudaibiyah (628), Fathu Makkah (630), lalu wafat Nabi (632).';
+          explainEl.classList.remove('hidden');
+          if (state.lives <= 0) { updateHeader(); endGame(); return; }
+        }
+        updateHeader();
+      }
+
+      setupDropZone(right.querySelector('#drop'));
+      drawPool();
+
+      setTimeout(() => {
+        document.getElementById('checkOrder').onclick = checkOrder;
+        document.getElementById('shuffleOrder').onclick = () => {
+          items.sort(() => Math.random() - 0.5);
+          drawPool();
+          toast('Langkah diacak!');
+        };
+        document.getElementById('resetOrder').onclick = () => {
+          right.querySelector('#drop').innerHTML = '';
+          renumber();
+        };
+        document.getElementById('nextOrder').onclick = nextLevel;
+      });
+
+      return box;
+    }
+
+    function renderMatch(L) {
+      const box = document.createElement('div');
+      box.className = 'grid md:grid-cols-2 gap-5 items-start';
+
+      const left = document.createElement('div');
+      left.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+      left.innerHTML = `
+        <p class="font-semibold mb-3">Seret nama tokoh ke bidang yang tepat:</p>
+        <div id="namesPool" class="flex flex-wrap gap-2"></div>
+      `;
+
+      const right = document.createElement('div');
+      right.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+      right.innerHTML = `
+        <div class="grid gap-3" id="targets"></div>
+        <div class="flex flex-wrap gap-3 mt-4">
+          <button id="checkMatch" class="px-5 py-3 rounded-xl bg-emerald-300 text-emerald-950 font-semibold hover:bg-emerald-200 active:scale-[.98] transition">Periksa Cocokan</button>
+          <button id="nextMatch" class="px-5 py-3 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition hidden">Lanjut Level</button>
+        </div>
+        <p id="matchResult" class="mt-3 text-white/90"></p>
+      `;
+
+      box.appendChild(left);
+      box.appendChild(right);
+
+      // Build draggable names
+      const pool = left.querySelector('#namesPool');
+      const shuffled = [...L.pairs].sort(() => Math.random() - 0.5);
+      shuffled.forEach(p => {
+        const tag = document.createElement('div');
+        tag.className = 'no-select cursor-move px-3 py-2 rounded-xl bg-white/15 hover:bg-white/20 flex items-center gap-2';
+        tag.draggable = true;
+        tag.dataset.id = p.id;
+        tag.innerHTML = `<span class="w-6 h-6 grid place-content-center rounded-lg bg-white/10">👤</span><span>${p.left}</span>`;
+        tag.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({ id: p.id, text: p.left }));
+          tag.classList.add('drag-ghost');
+        });
+        tag.addEventListener('dragend', () => tag.classList.remove('drag-ghost'));
+        pool.appendChild(tag);
+      });
+
+      // Build targets
+      const targetBox = right.querySelector('#targets');
+      L.pairs.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'bg-white/5 rounded-xl p-3 flex items-center gap-3';
+        row.innerHTML = `
+          <div class="w-9 h-9 grid place-content-center rounded-lg bg-amber-300/90 text-emerald-900 font-bold">📚</div>
+          <div class="flex-1">
+            <p class="font-semibold">${p.right}</p>
+            <p class="text-sm text-white/80">Letakkan nama tokoh di sini</p>
+          </div>
+          <div class="min-w-[140px]">
+            <div class="target px-3 py-2 rounded-lg bg-white/10 text-white/80 text-sm" data-accept="${p.id}" aria-label="Target bidang">${'—'}</div>
+          </div>
+        `;
+        const target = row.querySelector('.target');
+        setupTarget(target, p.id);
+        targetBox.appendChild(row);
+      });
+
+      function setupTarget(el, acceptId) {
+        el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drop-target'); });
+        el.addEventListener('dragleave', () => el.classList.remove('drop-target'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('drop-target');
+          let data;
+          try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch { return; }
+          // Only allow one name per target; move back previous if exists
+          el.textContent = data.text;
+          el.dataset.set = data.id;
+          el.classList.remove('text-white/80');
+        });
+      }
+
+      setTimeout(() => {
+        document.getElementById('checkMatch').onclick = () => {
+          const targets = [...right.querySelectorAll('.target')];
+          let correct = 0;
+          targets.forEach(t => {
+            const ok = t.dataset.set && t.dataset.set === t.dataset.accept;
+            t.classList.remove('ring', 'ring-red-300', 'ring-2', 'ring-emerald-300');
+            if (ok) {
+              correct++;
+              t.classList.add('ring', 'ring-emerald-300', 'ring-2');
+            } else {
+              t.classList.add('ring', 'ring-red-300', 'ring-2');
+            }
+          });
+          const points = correct * L.pointsPerCorrect;
+          state.score += points;
+          updateHeader();
+          document.getElementById('matchResult').innerHTML = `Benar: <b>${correct}</b> dari ${targets.length} • +${points} poin`;
+          document.getElementById('checkMatch').classList.add('hidden');
+          document.getElementById('nextMatch').classList.remove('hidden');
+
+          // Explanation summary
+          const explain = [
+            'Al-Khwarizmi → Aljabar & Aritmetika',
+            'Ibnu Sina → Kedokteran',
+            'Imam Al-Ghazali → Tasawuf & Etika',
+            'Ibnu Khaldun → Sejarah & Sosiologi'
+          ].join('; ');
+          state.answers.push({ level: L.key, result: `${correct}/${targets.length}`, points, explain });
+        };
+        document.getElementById('nextMatch').onclick = nextLevel;
+      });
+
+      return box;
+    }
+
+    function renderLogic(L) {
+      const box = document.createElement('div');
+      box.className = 'grid gap-5';
+
+      L.tasks.forEach((t, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/10 rounded-2xl p-4 md:p-5';
+        const opts = t.options.map((op, i) => `
+          <label class="flex items-center gap-3 bg-white/5 hover:bg-white/10 p-3 rounded-xl">
+            <input type="radio" name="lg${idx}" value="${i}" class="accent-amber-300">
+            <span>${op}</span>
+          </label>
+        `).join('');
+        card.innerHTML = `
+          <p class="font-semibold mb-3">${t.expr}</p>
+          <div class="grid gap-2">${opts}</div>
+          <p class="mt-3 text-sm text-white/80 hidden" id="lgexp${idx}">${t.explain}</p>
+        `;
+        box.appendChild(card);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap items-center gap-3';
+      actions.innerHTML = `
+        <button id="logicCheck" class="px-5 py-3 rounded-xl bg-emerald-300 text-emerald-950 font-semibold hover:bg-emerald-200 active:scale-[.98] transition">Periksa Jawaban</button>
+        <button id="logicNext" class="px-5 py-3 rounded-xl bg-amber-300 text-emerald-900 font-semibold hover:bg-amber-200 active:scale-[.98] transition hidden">Selesai</button>
+        <span id="logicResult" class="text-white/90"></span>
+      `;
+      box.appendChild(actions);
+
+      setTimeout(() => {
+        document.getElementById('logicCheck').onclick = () => {
+          let correct = 0;
+          L.tasks.forEach((t, idx) => {
+            const chosen = document.querySelector(`input[name="lg${idx}"]:checked`);
+            const exp = document.getElementById(`lgexp${idx}`);
+            if (chosen && Number(chosen.value) === t.a) {
+              correct++;
+              exp.classList.remove('hidden');
+              exp.classList.remove('text-red-200');
+              exp.classList.add('text-emerald-200');
+            } else {
+              exp.classList.remove('hidden');
+              exp.classList.remove('text-emerald-200');
+              exp.classList.add('text-red-200');
+            }
+          });
+          const points = correct * L.pointsPerCorrect;
+          state.score += points;
+          updateHeader();
+
+          document.getElementById('logicResult').innerHTML = `Benar: <b>${correct}</b> dari ${L.tasks.length} • +${points} poin`;
+          document.getElementById('logicCheck').classList.add('hidden');
+          document.getElementById('logicNext').classList.remove('hidden');
+
+          state.answers.push({ level: L.key, result: `${correct}/${L.tasks.length}`, points, explain: 'Pembahasan ditampilkan.' });
+        };
+        document.getElementById('logicNext').onclick = nextLevel;
+      });
+
+      return box;
+    }
+
+    // Review modal
+    function openReview() {
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 bg-black/50 backdrop-blur z-50 grid place-items-center p-4';
+      const modal = document.createElement('div');
+      modal.className = 'max-w-2xl w-full bg-emerald-900/80 text-white rounded-2xl p-5 md:p-6';
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xl font-bold">Ringkasan & Pembahasan</h3>
+          <button class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20">Tutup</button>
+        </div>
+        <div class="space-y-2 max-h-[60vh] overflow-auto pr-1">
+          ${state.answers.map((a,i)=>`
+            <div class="bg-white/10 rounded-xl p-3">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold">Level ${i+1} — ${a.level}</span>
+                <span class="text-sm">+${a.points} poin</span>
+              </div>
+              <p class="text-sm text-white/85">Hasil: ${a.result}</p>
+              <p class="text-sm text-white/70">${a.explain}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      const close = () => overlay.remove();
+      modal.querySelector('button').onclick = close;
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+      fadeIn(modal);
+    }
+
+    // Wire globals
+    startBtn.onclick = resetGame;
+    startPrimary.onclick = resetGame;
+    howBtn.onclick = () => {
+      toast('Jawab tiap level. Gunakan Hint bila perlu (skor berkurang). Kumpulkan poin tertinggi!');
+    };
+    restartBtn.onclick = () => {
+      introEl.classList.remove('hidden');
+      endScreen.classList.add('hidden');
+      levelContainer.classList.add('hidden');
+      stopTimer();
+      updateHeader();
+    };
+    reviewBtn.onclick = openReview;
+
+    // Init
+    (function init() {
+      topScoreEl.textContent = localStorage.getItem('cc_ski_best') || '0';
+      updateHeader();
+    })();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fcf75b71ee4106',t:'MTc1Nzk5MDA4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

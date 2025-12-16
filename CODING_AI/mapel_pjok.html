@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportEdu - Game Pembelajaran PJOK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flip.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .sport-pattern {
+            background-image: radial-gradient(circle at 25% 25%, #f0f9ff 0%, transparent 50%),
+                              radial-gradient(circle at 75% 75%, #fef3c7 0%, transparent 50%);
+        }
+        .timer-circle {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 1s linear;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-orange-100 min-h-screen sport-pattern">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-800 mb-2">🏃‍♂️ SportEdu</h1>
+            <p class="text-lg text-gray-700">Game Pembelajaran PJOK</p>
+            <p class="text-md text-gray-600 mt-2">Pendidikan Jasmani, Olahraga & Kesehatan</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-2 flex flex-wrap justify-center gap-2">
+                <button onclick="showSection('sports')" id="btn-sports" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-blue-600 text-white text-sm">
+                    ⚽ Olahraga
+                </button>
+                <button onclick="showSection('fitness')" id="btn-fitness" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-blue-600 hover:bg-blue-50 text-sm">
+                    💪 Kebugaran
+                </button>
+                <button onclick="showSection('quiz')" id="btn-quiz" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-blue-600 hover:bg-blue-50 text-sm">
+                    🧠 Kuis
+                </button>
+                <button onclick="showSection('memory')" id="btn-memory" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-blue-600 hover:bg-blue-50 text-sm">
+                    🎯 Memory
+                </button>
+                <button onclick="showSection('health')" id="btn-health" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-blue-600 hover:bg-blue-50 text-sm">
+                    🏥 Kesehatan
+                </button>
+                <button onclick="showSection('tracker')" id="btn-tracker" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-blue-600 hover:bg-blue-50 text-sm">
+                    📊 Tracker
+                </button>
+            </div>
+        </div>
+
+        <!-- Sports Section -->
+        <div id="section-sports" class="fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">⚽ Cabang Olahraga</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Sepak Bola -->
+                    <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">⚽</div>
+                            <h3 class="text-xl font-bold text-green-800">Sepak Bola</h3>
+                            <p class="text-sm text-gray-600">Football</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Pemain:</strong> 11 vs 11</p>
+                            <p><strong>Durasi:</strong> 2 x 45 menit</p>
+                            <p><strong>Lapangan:</strong> 100-110m x 64-75m</p>
+                            <p><strong>Teknik Dasar:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Menendang (kicking)</li>
+                                <li>Menggiring (dribbling)</li>
+                                <li>Mengoper (passing)</li>
+                                <li>Menahan (stopping)</li>
+                                <li>Menyundul (heading)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bola Basket -->
+                    <div class="bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🏀</div>
+                            <h3 class="text-xl font-bold text-orange-800">Bola Basket</h3>
+                            <p class="text-sm text-gray-600">Basketball</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Pemain:</strong> 5 vs 5</p>
+                            <p><strong>Durasi:</strong> 4 x 10 menit</p>
+                            <p><strong>Lapangan:</strong> 28m x 15m</p>
+                            <p><strong>Teknik Dasar:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Dribbling</li>
+                                <li>Passing (chest, bounce)</li>
+                                <li>Shooting</li>
+                                <li>Pivot</li>
+                                <li>Rebound</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bola Voli -->
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🏐</div>
+                            <h3 class="text-xl font-bold text-blue-800">Bola Voli</h3>
+                            <p class="text-sm text-gray-600">Volleyball</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Pemain:</strong> 6 vs 6</p>
+                            <p><strong>Set:</strong> Best of 5 (25 poin)</p>
+                            <p><strong>Lapangan:</strong> 18m x 9m</p>
+                            <p><strong>Teknik Dasar:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Service</li>
+                                <li>Passing (bawah/atas)</li>
+                                <li>Smash/Spike</li>
+                                <li>Block</li>
+                                <li>Dig</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Badminton -->
+                    <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🏸</div>
+                            <h3 class="text-xl font-bold text-yellow-800">Badminton</h3>
+                            <p class="text-sm text-gray-600">Bulutangkis</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Pemain:</strong> 1 vs 1 / 2 vs 2</p>
+                            <p><strong>Poin:</strong> Best of 3 (21 poin)</p>
+                            <p><strong>Lapangan:</strong> 13.4m x 6.1m</p>
+                            <p><strong>Teknik Dasar:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Service (pendek/panjang)</li>
+                                <li>Clear</li>
+                                <li>Drop shot</li>
+                                <li>Smash</li>
+                                <li>Net play</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Atletik -->
+                    <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🏃‍♂️</div>
+                            <h3 class="text-xl font-bold text-red-800">Atletik</h3>
+                            <p class="text-sm text-gray-600">Track & Field</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Cabang Lari:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Sprint: 100m, 200m, 400m</li>
+                                <li>Jarak menengah: 800m, 1500m</li>
+                                <li>Jarak jauh: 5000m, 10000m</li>
+                                <li>Estafet: 4x100m, 4x400m</li>
+                            </ul>
+                            <p><strong>Lompat & Lempar:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Lompat jauh, tinggi, galah</li>
+                                <li>Lempar lembing, cakram, martil</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Renang -->
+                    <div class="bg-gradient-to-r from-cyan-50 to-cyan-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🏊‍♂️</div>
+                            <h3 class="text-xl font-bold text-cyan-800">Renang</h3>
+                            <p class="text-sm text-gray-600">Swimming</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Gaya Renang:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Gaya bebas (freestyle)</li>
+                                <li>Gaya punggung (backstroke)</li>
+                                <li>Gaya dada (breaststroke)</li>
+                                <li>Gaya kupu-kupu (butterfly)</li>
+                            </ul>
+                            <p><strong>Jarak Lomba:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Sprint: 50m, 100m</li>
+                                <li>Jarak menengah: 200m, 400m</li>
+                                <li>Jarak jauh: 800m, 1500m</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fitness Section -->
+        <div id="section-fitness" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">💪 Latihan Kebugaran</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                    <!-- Workout Timer -->
+                    <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-green-800 mb-4 text-center">⏱️ Timer Latihan</h3>
+                        
+                        <div class="text-center mb-6">
+                            <div class="relative inline-block">
+                                <svg class="w-32 h-32 transform -rotate-90">
+                                    <circle cx="64" cy="64" r="45" stroke="#e5e7eb" stroke-width="8" fill="none"></circle>
+                                    <circle id="timer-progress" cx="64" cy="64" r="45" stroke="#10b981" stroke-width="8" fill="none" class="timer-circle"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span id="timer-display" class="text-2xl font-bold text-green-800">00:30</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-semibold text-gray-700">Durasi (detik):</label>
+                                <input type="number" id="timer-duration" value="30" min="10" max="300" class="w-20 px-2 py-1 border rounded text-center">
+                            </div>
+                            <div class="text-center">
+                                <button onclick="startWorkoutTimer()" id="start-timer-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 mr-2">
+                                    ▶️ Mulai
+                                </button>
+                                <button onclick="stopWorkoutTimer()" id="stop-timer-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 hidden">
+                                    ⏹️ Stop
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="current-exercise" class="bg-white rounded-lg p-4 text-center hidden">
+                            <h4 class="text-lg font-bold text-green-800 mb-2">Latihan Saat Ini:</h4>
+                            <p id="exercise-name" class="text-gray-700 font-semibold"></p>
+                        </div>
+                    </div>
+
+                    <!-- Exercise List -->
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-blue-800 mb-4 text-center">🏋️‍♂️ Daftar Latihan</h3>
+                        
+                        <div class="space-y-3" id="exercise-list">
+                            <!-- Exercise items will be populated here -->
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button onclick="startWorkoutSession()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300">
+                                🚀 Mulai Sesi Latihan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BMI Calculator -->
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-purple-800 mb-4 text-center">📏 Kalkulator BMI</h3>
+                    
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Tinggi Badan (cm):</label>
+                                <input type="number" id="height-input" placeholder="170" class="w-full px-3 py-2 border rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Berat Badan (kg):</label>
+                                <input type="number" id="weight-input" placeholder="65" class="w-full px-3 py-2 border rounded-lg">
+                            </div>
+                            <button onclick="calculateBMI()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">
+                                📊 Hitung BMI
+                            </button>
+                        </div>
+
+                        <div id="bmi-result" class="col-span-2 bg-white rounded-lg p-4 hidden">
+                            <h4 class="text-lg font-bold text-purple-800 mb-3">Hasil BMI:</h4>
+                            <div class="space-y-2">
+                                <p class="text-2xl font-bold" id="bmi-value"></p>
+                                <p class="text-lg" id="bmi-category"></p>
+                                <div class="mt-4">
+                                    <div class="bg-gray-200 rounded-full h-4">
+                                        <div id="bmi-bar" class="h-4 rounded-full transition-all duration-500"></div>
+                                    </div>
+                                    <div class="flex justify-between text-xs mt-1">
+                                        <span>Kurus</span>
+                                        <span>Normal</span>
+                                        <span>Gemuk</span>
+                                        <span>Obesitas</span>
+                                    </div>
+                                </div>
+                                <div id="bmi-advice" class="mt-4 p-3 rounded-lg text-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="section-quiz" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">🧠 Kuis PJOK</h2>
+                
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center space-x-4 bg-blue-50 rounded-lg px-6 py-3">
+                        <span class="text-lg font-semibold text-blue-800">Pertanyaan: <span id="quiz-current">1</span> / <span id="quiz-total">15</span></span>
+                        <span class="text-lg font-semibold text-blue-800">Skor: <span id="quiz-score">0</span></span>
+                    </div>
+                </div>
+
+                <div id="quiz-content">
+                    <div id="quiz-question" class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <!-- Quiz questions will be loaded here -->
+                    </div>
+
+                    <div id="quiz-options" class="space-y-3 mb-6">
+                        <!-- Quiz options will be loaded here -->
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="startQuiz()" id="start-quiz-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 pulse">
+                            🚀 Mulai Kuis
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden text-center">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-lg p-6 mb-4">
+                        <h3 class="text-2xl font-bold text-green-800 mb-2">📊 Hasil Kuis</h3>
+                        <p id="quiz-final-score" class="text-lg text-green-700 mb-2"></p>
+                        <p id="quiz-grade" class="text-xl font-bold"></p>
+                    </div>
+                    <button onclick="resetQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300">
+                        🔄 Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Memory Game Section -->
+        <div id="section-memory" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">🎯 Memory Olahraga</h2>
+                
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center space-x-4 bg-blue-50 rounded-lg px-6 py-3">
+                        <span class="text-lg font-semibold text-blue-800">Langkah: <span id="memory-moves">0</span></span>
+                        <span class="text-lg font-semibold text-blue-800">Pasangan: <span id="memory-pairs">0</span>/8</span>
+                    </div>
+                </div>
+
+                <div id="memory-game" class="grid grid-cols-4 gap-4 max-w-2xl mx-auto mb-6">
+                    <!-- Memory cards will be generated here -->
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startMemoryGame()" id="start-memory-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 pulse">
+                        🎮 Mulai Game
+                    </button>
+                    <button onclick="resetMemoryGame()" id="reset-memory-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 ml-4 hidden">
+                        🔄 Reset
+                    </button>
+                </div>
+
+                <div id="memory-result" class="hidden text-center mt-6">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-lg p-6">
+                        <h3 class="text-2xl font-bold text-green-800 mb-2">🎉 Selamat!</h3>
+                        <p id="memory-final-score" class="text-lg text-green-700"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Section -->
+        <div id="section-health" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">🏥 Kesehatan & Gizi</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Nutrition -->
+                    <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🥗</div>
+                            <h3 class="text-xl font-bold text-green-800">Gizi Seimbang</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Karbohidrat (45-65%):</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Nasi, roti, kentang</li>
+                                <li>Sumber energi utama</li>
+                            </ul>
+                            <p><strong>Protein (10-35%):</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Daging, ikan, telur, kacang</li>
+                                <li>Membangun otot</li>
+                            </ul>
+                            <p><strong>Lemak (20-35%):</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Minyak, alpukat, kacang</li>
+                                <li>Energi cadangan</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Hydration -->
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">💧</div>
+                            <h3 class="text-xl font-bold text-blue-800">Hidrasi</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Kebutuhan Air:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>8-10 gelas per hari</li>
+                                <li>Lebih banyak saat olahraga</li>
+                                <li>Sebelum, saat, dan sesudah latihan</li>
+                            </ul>
+                            <p><strong>Tanda Dehidrasi:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Haus berlebihan</li>
+                                <li>Urin berwarna gelap</li>
+                                <li>Pusing, lemas</li>
+                                <li>Mulut kering</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Sleep -->
+                    <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">😴</div>
+                            <h3 class="text-xl font-bold text-purple-800">Istirahat</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Kebutuhan Tidur:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Remaja: 8-10 jam</li>
+                                <li>Dewasa: 7-9 jam</li>
+                                <li>Tidur berkualitas</li>
+                            </ul>
+                            <p><strong>Manfaat Tidur Cukup:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Pemulihan otot</li>
+                                <li>Konsentrasi baik</li>
+                                <li>Sistem imun kuat</li>
+                                <li>Pertumbuhan optimal</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Injury Prevention -->
+                    <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🩹</div>
+                            <h3 class="text-xl font-bold text-red-800">Pencegahan Cedera</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Pemanasan:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>5-10 menit sebelum olahraga</li>
+                                <li>Gerakan dinamis</li>
+                                <li>Meningkatkan suhu tubuh</li>
+                            </ul>
+                            <p><strong>Pendinginan:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>5-10 menit setelah olahraga</li>
+                                <li>Stretching statis</li>
+                                <li>Menurunkan detak jantung</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Mental Health -->
+                    <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🧠</div>
+                            <h3 class="text-xl font-bold text-yellow-800">Kesehatan Mental</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Manfaat Olahraga:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Mengurangi stres</li>
+                                <li>Meningkatkan mood</li>
+                                <li>Kepercayaan diri</li>
+                                <li>Konsentrasi lebih baik</li>
+                            </ul>
+                            <p><strong>Tips Mental Sehat:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Olahraga teratur</li>
+                                <li>Sosialisasi</li>
+                                <li>Hobi positif</li>
+                                <li>Manajemen stres</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- First Aid -->
+                    <div class="bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🚑</div>
+                            <h3 class="text-xl font-bold text-orange-800">Pertolongan Pertama</h3>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>RICE Method:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li><strong>Rest:</strong> Istirahatkan</li>
+                                <li><strong>Ice:</strong> Kompres es</li>
+                                <li><strong>Compression:</strong> Tekan</li>
+                                <li><strong>Elevation:</strong> Tinggikan</li>
+                            </ul>
+                            <p><strong>Kapan ke Dokter:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Nyeri hebat</li>
+                                <li>Bengkak parah</li>
+                                <li>Tidak bisa bergerak</li>
+                                <li>Pendarahan</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracker Section -->
+        <div id="section-tracker" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-blue-800 mb-6 text-center">📊 Tracker Aktivitas</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Activity Logger -->
+                    <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-green-800 mb-4 text-center">📝 Catat Aktivitas</h3>
+                        
+                        <form onsubmit="logActivity(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Olahraga:</label>
+                                <select id="activity-type" class="w-full px-3 py-2 border rounded-lg">
+                                    <option value="lari">🏃‍♂️ Lari</option>
+                                    <option value="sepeda">🚴‍♂️ Bersepeda</option>
+                                    <option value="renang">🏊‍♂️ Renang</option>
+                                    <option value="basket">🏀 Basket</option>
+                                    <option value="voli">🏐 Voli</option>
+                                    <option value="badminton">🏸 Badminton</option>
+                                    <option value="fitness">💪 Fitness</option>
+                                    <option value="yoga">🧘‍♀️ Yoga</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Durasi (menit):</label>
+                                <input type="number" id="activity-duration" min="1" max="300" required class="w-full px-3 py-2 border rounded-lg">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Intensitas:</label>
+                                <select id="activity-intensity" class="w-full px-3 py-2 border rounded-lg">
+                                    <option value="ringan">😌 Ringan</option>
+                                    <option value="sedang">😊 Sedang</option>
+                                    <option value="berat">😤 Berat</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">
+                                ➕ Tambah Aktivitas
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-blue-800 mb-4 text-center">📈 Statistik Hari Ini</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-lg p-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-semibold">Total Waktu:</span>
+                                    <span id="total-time" class="text-blue-600 font-bold">0 menit</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-semibold">Kalori Terbakar:</span>
+                                    <span id="total-calories" class="text-red-600 font-bold">0 kal</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg p-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-semibold">Aktivitas:</span>
+                                    <span id="total-activities" class="text-green-600 font-bold">0 sesi</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-lg p-4">
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">Target Harian:</h4>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <span>60 menit aktivitas</span>
+                                        <span id="target-progress">0%</span>
+                                    </div>
+                                    <div class="bg-gray-200 rounded-full h-2">
+                                        <div id="progress-bar" class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity History -->
+                <div class="mt-8 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-purple-800 mb-4 text-center">📋 Riwayat Aktivitas</h3>
+                    
+                    <div id="activity-history" class="space-y-2">
+                        <p class="text-center text-gray-500 italic">Belum ada aktivitas yang dicatat</p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button onclick="clearHistory()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">
+                            🗑️ Hapus Riwayat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let gameState = {
+            quiz: {
+                score: 0,
+                currentQuestion: 0,
+                questions: [
+                    {
+                        question: "Berapa jumlah pemain dalam satu tim sepak bola?",
+                        options: ["10 pemain", "11 pemain", "12 pemain", "9 pemain"],
+                        correct: 1
+                    },
+                    {
+                        question: "Berapa durasi permainan bola basket?",
+                        options: ["2 x 20 menit", "4 x 10 menit", "2 x 45 menit", "3 x 15 menit"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa nama teknik dasar mengoper bola dalam basket?",
+                        options: ["Dribbling", "Shooting", "Passing", "Pivot"],
+                        correct: 2
+                    },
+                    {
+                        question: "Berapa tinggi net bola voli untuk putra?",
+                        options: ["2.24 meter", "2.43 meter", "2.50 meter", "2.30 meter"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa kepanjangan dari BMI?",
+                        options: ["Body Mass Index", "Basic Muscle Index", "Body Muscle Indicator", "Basic Mass Indicator"],
+                        correct: 0
+                    },
+                    {
+                        question: "Berapa lama waktu istirahat yang ideal antara set latihan?",
+                        options: ["30 detik", "1-2 menit", "5 menit", "10 menit"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan pemanasan (warming up)?",
+                        options: ["Latihan inti", "Persiapan sebelum olahraga", "Pendinginan", "Istirahat"],
+                        correct: 1
+                    },
+                    {
+                        question: "Berapa jumlah set dalam permainan bola voli?",
+                        options: ["Best of 3", "Best of 5", "Best of 7", "Best of 9"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa gaya renang yang paling cepat?",
+                        options: ["Gaya dada", "Gaya punggung", "Gaya bebas", "Gaya kupu-kupu"],
+                        correct: 2
+                    },
+                    {
+                        question: "Berapa poin maksimal dalam satu set bola voli?",
+                        options: ["21 poin", "25 poin", "30 poin", "15 poin"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa fungsi utama karbohidrat bagi tubuh?",
+                        options: ["Membangun otot", "Sumber energi", "Mengatur suhu", "Melindungi organ"],
+                        correct: 1
+                    },
+                    {
+                        question: "Berapa lama durasi pemanasan yang ideal?",
+                        options: ["2-3 menit", "5-10 menit", "15-20 menit", "30 menit"],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan RICE dalam pertolongan pertama?",
+                        options: ["Rest, Ice, Compression, Elevation", "Run, Ice, Care, Exercise", "Relax, Injury, Cold, Emergency", "Rest, Injury, Cold, Emergency"],
+                        correct: 0
+                    },
+                    {
+                        question: "Berapa kebutuhan air minum per hari untuk remaja?",
+                        options: ["4-6 gelas", "6-8 gelas", "8-10 gelas", "12-15 gelas"],
+                        correct: 2
+                    },
+                    {
+                        question: "Apa manfaat utama pendinginan setelah olahraga?",
+                        options: ["Meningkatkan kekuatan", "Menurunkan detak jantung secara bertahap", "Menambah massa otot", "Meningkatkan fleksibilitas"],
+                        correct: 1
+                    }
+                ]
+            },
+            memory: {
+                cards: [
+                    { id: 1, name: "⚽ Sepak Bola", pair: "11 Pemain" },
+                    { id: 2, name: "11 Pemain", pair: "⚽ Sepak Bola" },
+                    { id: 3, name: "🏀 Basket", pair: "5 Pemain" },
+                    { id: 4, name: "5 Pemain", pair: "🏀 Basket" },
+                    { id: 5, name: "🏐 Voli", pair: "6 Pemain" },
+                    { id: 6, name: "6 Pemain", pair: "🏐 Voli" },
+                    { id: 7, name: "🏸 Badminton", pair: "21 Poin" },
+                    { id: 8, name: "21 Poin", pair: "🏸 Badminton" },
+                    { id: 9, name: "🏊‍♂️ Renang", pair: "4 Gaya" },
+                    { id: 10, name: "4 Gaya", pair: "🏊‍♂️ Renang" },
+                    { id: 11, name: "🏃‍♂️ Lari", pair: "Atletik" },
+                    { id: 12, name: "Atletik", pair: "🏃‍♂️ Lari" },
+                    { id: 13, name: "💪 Fitness", pair: "Kebugaran" },
+                    { id: 14, name: "Kebugaran", pair: "💪 Fitness" },
+                    { id: 15, name: "🧘‍♀️ Yoga", pair: "Fleksibilitas" },
+                    { id: 16, name: "Fleksibilitas", pair: "🧘‍♀️ Yoga" }
+                ],
+                flippedCards: [],
+                matchedPairs: 0,
+                moves: 0,
+                gameStarted: false
+            },
+            fitness: {
+                exercises: [
+                    { name: "Push Up", duration: 30, calories: 5 },
+                    { name: "Sit Up", duration: 30, calories: 4 },
+                    { name: "Squat", duration: 30, calories: 6 },
+                    { name: "Jumping Jacks", duration: 30, calories: 8 },
+                    { name: "Plank", duration: 30, calories: 3 },
+                    { name: "Burpees", duration: 30, calories: 10 },
+                    { name: "Mountain Climbers", duration: 30, calories: 9 },
+                    { name: "Lunges", duration: 30, calories: 7 }
+                ],
+                currentExercise: 0,
+                timer: null,
+                timeLeft: 0
+            },
+            tracker: {
+                activities: [],
+                totalTime: 0,
+                totalCalories: 0,
+                calorieRates: {
+                    'lari': 10,
+                    'sepeda': 8,
+                    'renang': 12,
+                    'basket': 9,
+                    'voli': 7,
+                    'badminton': 6,
+                    'fitness': 8,
+                    'yoga': 3
+                }
+            }
+        };
+
+        // Navigation Functions
+        function showSection(section) {
+            document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('section-' + section).classList.remove('hidden');
+            document.getElementById('section-' + section).classList.add('fade-in');
+            
+            document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-blue-600', 'hover:bg-blue-50');
+            });
+            
+            document.getElementById('btn-' + section).classList.remove('text-blue-600', 'hover:bg-blue-50');
+            document.getElementById('btn-' + section).classList.add('bg-blue-600', 'text-white');
+
+            if (section === 'fitness') {
+                initializeFitnessSection();
+            }
+        }
+
+        // Quiz Functions
+        function startQuiz() {
+            document.getElementById('start-quiz-btn').style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (gameState.quiz.currentQuestion >= gameState.quiz.questions.length) {
+                endQuiz();
+                return;
+            }
+
+            const question = gameState.quiz.questions[gameState.quiz.currentQuestion];
+            
+            document.getElementById('quiz-question').innerHTML = `
+                <h4 class="text-lg font-bold text-gray-800 mb-4">Pertanyaan ${gameState.quiz.currentQuestion + 1}</h4>
+                <p class="text-gray-700">${question.question}</p>
+            `;
+
+            document.getElementById('quiz-options').innerHTML = question.options.map((option, index) => `
+                <button onclick="selectAnswer(${index})" class="w-full text-left bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 rounded-lg p-4 transition-all duration-300">
+                    <span class="font-semibold text-blue-600">${String.fromCharCode(65 + index)}.</span> ${option}
+                </button>
+            `).join('');
+
+            updateQuizUI();
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = gameState.quiz.questions[gameState.quiz.currentQuestion];
+            const isCorrect = selectedIndex === question.correct;
+            
+            if (isCorrect) {
+                gameState.quiz.score += 10;
+            }
+            
+            const buttons = document.querySelectorAll('#quiz-options button');
+            buttons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('bg-green-100', 'border-green-400');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-red-100', 'border-red-400');
+                }
+                btn.disabled = true;
+            });
+            
+            setTimeout(() => {
+                gameState.quiz.currentQuestion++;
+                loadQuestion();
+            }, 1500);
+        }
+
+        function updateQuizUI() {
+            document.getElementById('quiz-current').textContent = gameState.quiz.currentQuestion + 1;
+            document.getElementById('quiz-total').textContent = gameState.quiz.questions.length;
+            document.getElementById('quiz-score').textContent = gameState.quiz.score;
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            const percentage = (gameState.quiz.score / (gameState.quiz.questions.length * 10)) * 100;
+            let grade = '';
+            let gradeColor = '';
+            
+            if (percentage >= 90) {
+                grade = 'A - Excellent! Atlet Sejati! 🏆';
+                gradeColor = 'text-green-600';
+            } else if (percentage >= 80) {
+                grade = 'B - Very Good! Sporty Banget! 👍';
+                gradeColor = 'text-blue-600';
+            } else if (percentage >= 70) {
+                grade = 'C - Good! Keep Training! 👌';
+                gradeColor = 'text-yellow-600';
+            } else {
+                grade = 'D - Need More Practice! Semangat! 💪';
+                gradeColor = 'text-red-600';
+            }
+            
+            document.getElementById('quiz-final-score').textContent = `Skor: ${gameState.quiz.score}/${gameState.quiz.questions.length * 10} (${percentage.toFixed(1)}%)`;
+            document.getElementById('quiz-grade').innerHTML = `<span class="${gradeColor}">${grade}</span>`;
+        }
+
+        function resetQuiz() {
+            gameState.quiz.score = 0;
+            gameState.quiz.currentQuestion = 0;
+            
+            document.getElementById('quiz-content').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('start-quiz-btn').style.display = 'inline-block';
+            
+            updateQuizUI();
+        }
+
+        // Memory Game Functions
+        function startMemoryGame() {
+            gameState.memory.gameStarted = true;
+            document.getElementById('start-memory-btn').classList.add('hidden');
+            document.getElementById('reset-memory-btn').classList.remove('hidden');
+            
+            const shuffledCards = [...gameState.memory.cards].sort(() => Math.random() - 0.5).slice(0, 16);
+            
+            const gameBoard = document.getElementById('memory-game');
+            gameBoard.innerHTML = shuffledCards.map((card, index) => `
+                <div class="card-flip bg-blue-100 rounded-lg p-4 cursor-pointer transform hover:scale-105 transition-all duration-300" onclick="flipCard(${index})" data-card-id="${card.id}" data-card-name="${card.name}" data-card-pair="${card.pair}">
+                    <div class="card-inner relative w-full h-16">
+                        <div class="card-front absolute inset-0 flex items-center justify-center bg-blue-200 rounded-lg">
+                            <span class="text-2xl">🏃‍♂️</span>
+                        </div>
+                        <div class="card-back absolute inset-0 flex items-center justify-center bg-white rounded-lg border-2 border-blue-300">
+                            <span class="text-sm font-bold text-blue-800 text-center">${card.name}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(index) {
+            if (!gameState.memory.gameStarted) return;
+            
+            const card = document.querySelectorAll('.card-flip')[index];
+            if (card.classList.contains('flipped') || gameState.memory.flippedCards.length >= 2) return;
+            
+            card.classList.add('flipped');
+            gameState.memory.flippedCards.push({
+                element: card,
+                name: card.dataset.cardName,
+                pair: card.dataset.cardPair
+            });
+            
+            if (gameState.memory.flippedCards.length === 2) {
+                gameState.memory.moves++;
+                document.getElementById('memory-moves').textContent = gameState.memory.moves;
+                
+                setTimeout(() => {
+                    checkMatch();
+                }, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = gameState.memory.flippedCards;
+            
+            if (card1.name === card2.pair || card1.pair === card2.name) {
+                gameState.memory.matchedPairs++;
+                document.getElementById('memory-pairs').textContent = gameState.memory.matchedPairs;
+                
+                card1.element.style.opacity = '0.6';
+                card2.element.style.opacity = '0.6';
+                card1.element.style.pointerEvents = 'none';
+                card2.element.style.pointerEvents = 'none';
+                
+                if (gameState.memory.matchedPairs === 8) {
+                    endMemoryGame();
+                }
+            } else {
+                card1.element.classList.remove('flipped');
+                card2.element.classList.remove('flipped');
+            }
+            
+            gameState.memory.flippedCards = [];
+        }
+
+        function endMemoryGame() {
+            document.getElementById('memory-result').classList.remove('hidden');
+            
+            let performance = '';
+            if (gameState.memory.moves <= 20) performance = 'Luar Biasa! Champion! 🏆';
+            else if (gameState.memory.moves <= 30) performance = 'Bagus Sekali! Pro Player! 👍';
+            else if (gameState.memory.moves <= 40) performance = 'Cukup Baik! Keep Going! 👌';
+            else performance = 'Terus Berlatih! Never Give Up! 💪';
+            
+            document.getElementById('memory-final-score').textContent = `Selesai dalam ${gameState.memory.moves} langkah! ${performance}`;
+        }
+
+        function resetMemoryGame() {
+            gameState.memory = {
+                cards: gameState.memory.cards,
+                flippedCards: [],
+                matchedPairs: 0,
+                moves: 0,
+                gameStarted: false
+            };
+            
+            document.getElementById('start-memory-btn').classList.remove('hidden');
+            document.getElementById('reset-memory-btn').classList.add('hidden');
+            document.getElementById('memory-result').classList.add('hidden');
+            document.getElementById('memory-game').innerHTML = '';
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-pairs').textContent = '0';
+        }
+
+        // Fitness Functions
+        function initializeFitnessSection() {
+            const exerciseList = document.getElementById('exercise-list');
+            exerciseList.innerHTML = gameState.fitness.exercises.map((exercise, index) => `
+                <div class="bg-white rounded-lg p-3 flex justify-between items-center">
+                    <span class="font-semibold text-gray-700">${exercise.name}</span>
+                    <span class="text-sm text-blue-600">${exercise.duration}s • ${exercise.calories} kal</span>
+                </div>
+            `).join('');
+        }
+
+        function startWorkoutTimer() {
+            const duration = parseInt(document.getElementById('timer-duration').value);
+            gameState.fitness.timeLeft = duration;
+            
+            document.getElementById('start-timer-btn').classList.add('hidden');
+            document.getElementById('stop-timer-btn').classList.remove('hidden');
+            
+            updateTimerDisplay();
+            
+            gameState.fitness.timer = setInterval(() => {
+                gameState.fitness.timeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.fitness.timeLeft <= 0) {
+                    stopWorkoutTimer();
+                    alert('⏰ Waktu habis! Istirahat sebentar ya! 💪');
+                }
+            }, 1000);
+        }
+
+        function stopWorkoutTimer() {
+            clearInterval(gameState.fitness.timer);
+            document.getElementById('start-timer-btn').classList.remove('hidden');
+            document.getElementById('stop-timer-btn').classList.add('hidden');
+            document.getElementById('current-exercise').classList.add('hidden');
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.fitness.timeLeft / 60);
+            const seconds = gameState.fitness.timeLeft % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const duration = parseInt(document.getElementById('timer-duration').value);
+            const progress = ((duration - gameState.fitness.timeLeft) / duration) * 283;
+            document.getElementById('timer-progress').style.strokeDashoffset = 283 - progress;
+        }
+
+        function startWorkoutSession() {
+            gameState.fitness.currentExercise = 0;
+            nextExercise();
+        }
+
+        function nextExercise() {
+            if (gameState.fitness.currentExercise >= gameState.fitness.exercises.length) {
+                alert('🎉 Selamat! Sesi latihan selesai! Great job! 💪');
+                return;
+            }
+            
+            const exercise = gameState.fitness.exercises[gameState.fitness.currentExercise];
+            document.getElementById('current-exercise').classList.remove('hidden');
+            document.getElementById('exercise-name').textContent = exercise.name;
+            
+            document.getElementById('timer-duration').value = exercise.duration;
+            gameState.fitness.currentExercise++;
+            
+            setTimeout(() => {
+                if (gameState.fitness.currentExercise < gameState.fitness.exercises.length) {
+                    if (confirm(`Lanjut ke latihan berikutnya: ${gameState.fitness.exercises[gameState.fitness.currentExercise].name}?`)) {
+                        nextExercise();
+                    }
+                }
+            }, exercise.duration * 1000 + 2000);
+        }
+
+        function calculateBMI() {
+            const height = parseFloat(document.getElementById('height-input').value);
+            const weight = parseFloat(document.getElementById('weight-input').value);
+            
+            if (!height || !weight) {
+                alert('Mohon isi tinggi dan berat badan!');
+                return;
+            }
+            
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            
+            document.getElementById('bmi-result').classList.remove('hidden');
+            document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+            
+            let category = '';
+            let color = '';
+            let advice = '';
+            let barWidth = 0;
+            
+            if (bmi < 18.5) {
+                category = 'Kurus';
+                color = 'text-blue-600';
+                advice = 'Tingkatkan asupan kalori dan lakukan latihan kekuatan untuk menambah massa otot.';
+                barWidth = 20;
+                document.getElementById('bmi-bar').className = 'h-4 rounded-full bg-blue-500 transition-all duration-500';
+            } else if (bmi < 25) {
+                category = 'Normal';
+                color = 'text-green-600';
+                advice = 'Pertahankan pola makan sehat dan olahraga teratur untuk menjaga berat badan ideal.';
+                barWidth = 50;
+                document.getElementById('bmi-bar').className = 'h-4 rounded-full bg-green-500 transition-all duration-500';
+            } else if (bmi < 30) {
+                category = 'Gemuk';
+                color = 'text-yellow-600';
+                advice = 'Kurangi asupan kalori dan tingkatkan aktivitas fisik untuk menurunkan berat badan.';
+                barWidth = 75;
+                document.getElementById('bmi-bar').className = 'h-4 rounded-full bg-yellow-500 transition-all duration-500';
+            } else {
+                category = 'Obesitas';
+                color = 'text-red-600';
+                advice = 'Konsultasi dengan dokter untuk program penurunan berat badan yang aman dan efektif.';
+                barWidth = 100;
+                document.getElementById('bmi-bar').className = 'h-4 rounded-full bg-red-500 transition-all duration-500';
+            }
+            
+            document.getElementById('bmi-category').innerHTML = `<span class="${color} font-bold">${category}</span>`;
+            document.getElementById('bmi-advice').innerHTML = `<div class="bg-gray-100 p-3 rounded-lg"><strong>Saran:</strong> ${advice}</div>`;
+            document.getElementById('bmi-bar').style.width = barWidth + '%';
+        }
+
+        // Tracker Functions
+        function logActivity(event) {
+            event.preventDefault();
+            
+            const type = document.getElementById('activity-type').value;
+            const duration = parseInt(document.getElementById('activity-duration').value);
+            const intensity = document.getElementById('activity-intensity').value;
+            
+            const intensityMultiplier = {
+                'ringan': 0.8,
+                'sedang': 1.0,
+                'berat': 1.3
+            };
+            
+            const calories = Math.round(duration * gameState.tracker.calorieRates[type] * intensityMultiplier[intensity]);
+            
+            const activity = {
+                type,
+                duration,
+                intensity,
+                calories,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            gameState.tracker.activities.push(activity);
+            gameState.tracker.totalTime += duration;
+            gameState.tracker.totalCalories += calories;
+            
+            updateTrackerStats();
+            updateActivityHistory();
+            
+            // Reset form
+            document.getElementById('activity-duration').value = '';
+        }
+
+        function updateTrackerStats() {
+            document.getElementById('total-time').textContent = `${gameState.tracker.totalTime} menit`;
+            document.getElementById('total-calories').textContent = `${gameState.tracker.totalCalories} kal`;
+            document.getElementById('total-activities').textContent = `${gameState.tracker.activities.length} sesi`;
+            
+            const progress = Math.min((gameState.tracker.totalTime / 60) * 100, 100);
+            document.getElementById('target-progress').textContent = `${Math.round(progress)}%`;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function updateActivityHistory() {
+            const historyDiv = document.getElementById('activity-history');
+            
+            if (gameState.tracker.activities.length === 0) {
+                historyDiv.innerHTML = '<p class="text-center text-gray-500 italic">Belum ada aktivitas yang dicatat</p>';
+                return;
+            }
+            
+            historyDiv.innerHTML = gameState.tracker.activities.slice(-10).reverse().map(activity => {
+                const typeEmojis = {
+                    'lari': '🏃‍♂️',
+                    'sepeda': '🚴‍♂️',
+                    'renang': '🏊‍♂️',
+                    'basket': '🏀',
+                    'voli': '🏐',
+                    'badminton': '🏸',
+                    'fitness': '💪',
+                    'yoga': '🧘‍♀️'
+                };
+                
+                return `
+                    <div class="bg-white rounded-lg p-3 flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">${typeEmojis[activity.type]}</span>
+                            <div>
+                                <p class="font-semibold text-gray-800 capitalize">${activity.type}</p>
+                                <p class="text-sm text-gray-600">${activity.time} • ${activity.intensity}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-blue-600">${activity.duration} min</p>
+                            <p class="text-sm text-red-600">${activity.calories} kal</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHistory() {
+            if (confirm('Yakin ingin menghapus semua riwayat aktivitas?')) {
+                gameState.tracker.activities = [];
+                gameState.tracker.totalTime = 0;
+                gameState.tracker.totalCalories = 0;
+                updateTrackerStats();
+                updateActivityHistory();
+            }
+        }
+
+        // Initialize
+        updateQuizUI();
+        document.getElementById('memory-moves').textContent = '0';
+        document.getElementById('memory-pairs').textContent = '0';
+        updateTrackerStats();
+        updateActivityHistory();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987039b506149fd7',t:'MTc1OTE5ODY2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

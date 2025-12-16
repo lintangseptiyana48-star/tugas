@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Siswa</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div class="min-h-full p-6">
+   <div class="max-w-4xl mx-auto"><!-- Header -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+     <h1 id="app-title" class="text-3xl font-bold text-indigo-700 mb-2">Absensi Siswa</h1>
+     <p id="school-name" class="text-gray-600">Kelas 10A</p>
+    </div><!-- Form Input Absensi -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+     <h2 class="text-xl font-bold text-gray-800 mb-4">📝 Input Absensi</h2>
+     <form id="absensi-form" class="space-y-4">
+      <div><label for="nama-siswa" class="block text-sm font-semibold text-gray-700 mb-2">Nama Siswa</label> <input type="text" id="nama-siswa" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none transition" placeholder="Masukkan nama siswa" required>
+      </div>
+      <div><label for="tanggal" class="block text-sm font-semibold text-gray-700 mb-2">Tanggal</label> <input type="date" id="tanggal" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none transition" required>
+      </div>
+      <div><label for="status" class="block text-sm font-semibold text-gray-700 mb-2">Status Kehadiran</label> <select id="status" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none transition" required> <option value="">Pilih Status</option> <option value="Hadir">✅ Hadir</option> <option value="Sakit">🤒 Sakit</option> <option value="Izin">📋 Izin</option> <option value="Alpa">❌ Alpa</option> </select>
+      </div>
+      <div><label for="keterangan" class="block text-sm font-semibold text-gray-700 mb-2">Keterangan (Opsional)</label> <textarea id="keterangan" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none transition" placeholder="Tambahkan keterangan jika diperlukan" rows="3"></textarea>
+      </div><button type="submit" id="submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition shadow-md"> 💾 Simpan Absensi </button>
+     </form>
+     <div id="success-message" class="hidden mt-4 p-4 bg-green-100 border-2 border-green-400 text-green-700 rounded-lg">
+      ✅ Data absensi berhasil disimpan!
+     </div>
+     <div id="error-message" class="hidden mt-4 p-4 bg-red-100 border-2 border-red-400 text-red-700 rounded-lg"></div>
+     <div id="limit-warning" class="hidden mt-4 p-4 bg-yellow-100 border-2 border-yellow-400 text-yellow-700 rounded-lg">
+      ⚠️ Batas maksimum 999 data absensi telah tercapai. Silakan hapus beberapa data terlebih dahulu.
+     </div>
+    </div><!-- Rekap Harian -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+     <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold text-gray-800">📊 Rekap Hari Ini</h2><input type="date" id="filter-tanggal" class="px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none">
+     </div>
+     <div id="rekap-harian" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+      <div class="bg-green-50 border-2 border-green-200 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-green-600" id="count-hadir">
+        0
+       </div>
+       <div class="text-sm text-gray-600">
+        Hadir
+       </div>
+      </div>
+      <div class="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-yellow-600" id="count-sakit">
+        0
+       </div>
+       <div class="text-sm text-gray-600">
+        Sakit
+       </div>
+      </div>
+      <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-blue-600" id="count-izin">
+        0
+       </div>
+       <div class="text-sm text-gray-600">
+        Izin
+       </div>
+      </div>
+      <div class="bg-red-50 border-2 border-red-200 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-red-600" id="count-alpa">
+        0
+       </div>
+       <div class="text-sm text-gray-600">
+        Alpa
+       </div>
+      </div>
+     </div>
+     <div id="daftar-absensi" class="space-y-2 max-h-96 overflow-y-auto"></div>
+    </div><!-- Tombol Kirim Rekap -->
+    <div class="bg-white rounded-2xl shadow-lg p-6"><button id="kirim-rekap-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg transition shadow-md flex items-center justify-center gap-2"> <span class="text-2xl">📱</span> <span>Kirim Rekap ke WhatsApp</span> </button>
+     <p class="text-sm text-gray-500 text-center mt-2">Rekap akan dikirim ke: 085641121918</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    let allAbsensiData = [];
+    let currentRecordCount = 0;
+
+    const defaultConfig = {
+      app_title: "Absensi Siswa",
+      school_name: "Kelas 10A",
+      primary_color: "#4f46e5",
+      surface_color: "#ffffff",
+      text_color: "#1f2937",
+      success_color: "#10b981",
+      font_family: "system-ui",
+      font_size: 16
+    };
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allAbsensiData = data;
+        currentRecordCount = data.length;
+        updateRekapHarian();
+        renderDaftarAbsensi();
+      }
+    };
+
+    async function initApp() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('tanggal').value = today;
+      document.getElementById('filter-tanggal').value = today;
+
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          showError("Gagal menginisialisasi penyimpanan data");
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            const appTitle = config.app_title || defaultConfig.app_title;
+            const schoolName = config.school_name || defaultConfig.school_name;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseSize = config.font_size || defaultConfig.font_size;
+
+            document.getElementById('app-title').textContent = appTitle;
+            document.getElementById('school-name').textContent = schoolName;
+
+            document.getElementById('app-title').style.fontFamily = `${customFont}, system-ui, sans-serif`;
+            document.getElementById('app-title').style.fontSize = `${baseSize * 1.875}px`;
+            document.getElementById('school-name').style.fontFamily = `${customFont}, system-ui, sans-serif`;
+            document.getElementById('school-name').style.fontSize = `${baseSize}px`;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  if (window.elementSdk) {
+                    window.elementSdk.setConfig({ primary_color: value });
+                  }
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                if (window.elementSdk) {
+                  window.elementSdk.setConfig({ font_family: value });
+                }
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                if (window.elementSdk) {
+                  window.elementSdk.setConfig({ font_size: value });
+                }
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["school_name", config.school_name || defaultConfig.school_name]
+          ])
+        });
+      }
+    }
+
+    document.getElementById('absensi-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (currentRecordCount >= 999) {
+        document.getElementById('limit-warning').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('limit-warning').classList.add('hidden');
+        }, 5000);
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Menyimpan...';
+
+      const nama = document.getElementById('nama-siswa').value;
+      const tanggal = document.getElementById('tanggal').value;
+      const status = document.getElementById('status').value;
+      const keterangan = document.getElementById('keterangan').value;
+
+      const absensiData = {
+        id: Date.now().toString(),
+        nama: nama,
+        tanggal: tanggal,
+        status: status,
+        keterangan: keterangan,
+        timestamp: Date.now()
+      };
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(absensiData);
+        
+        if (result.isOk) {
+          showSuccess();
+          document.getElementById('absensi-form').reset();
+          document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+        } else {
+          showError("Gagal menyimpan data: " + result.error.message);
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = '💾 Simpan Absensi';
+    });
+
+    document.getElementById('filter-tanggal').addEventListener('change', () => {
+      updateRekapHarian();
+      renderDaftarAbsensi();
+    });
+
+    document.getElementById('kirim-rekap-btn').addEventListener('click', () => {
+      kirimRekapWhatsApp();
+    });
+
+    function updateRekapHarian() {
+      const filterTanggal = document.getElementById('filter-tanggal').value;
+      const filteredData = allAbsensiData.filter(item => item.tanggal === filterTanggal);
+
+      const counts = {
+        Hadir: 0,
+        Sakit: 0,
+        Izin: 0,
+        Alpa: 0
+      };
+
+      filteredData.forEach(item => {
+        if (counts.hasOwnProperty(item.status)) {
+          counts[item.status]++;
+        }
+      });
+
+      document.getElementById('count-hadir').textContent = counts.Hadir;
+      document.getElementById('count-sakit').textContent = counts.Sakit;
+      document.getElementById('count-izin').textContent = counts.Izin;
+      document.getElementById('count-alpa').textContent = counts.Alpa;
+    }
+
+    function renderDaftarAbsensi() {
+      const filterTanggal = document.getElementById('filter-tanggal').value;
+      const filteredData = allAbsensiData.filter(item => item.tanggal === filterTanggal);
+      const container = document.getElementById('daftar-absensi');
+
+      if (filteredData.length === 0) {
+        container.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada data absensi untuk tanggal ini</div>';
+        return;
+      }
+
+      const sortedData = [...filteredData].sort((a, b) => a.nama.localeCompare(b.nama));
+
+      container.innerHTML = sortedData.map(item => {
+        const statusColors = {
+          'Hadir': 'bg-green-50 border-green-300 text-green-700',
+          'Sakit': 'bg-yellow-50 border-yellow-300 text-yellow-700',
+          'Izin': 'bg-blue-50 border-blue-300 text-blue-700',
+          'Alpa': 'bg-red-50 border-red-300 text-red-700'
+        };
+
+        const statusIcons = {
+          'Hadir': '✅',
+          'Sakit': '🤒',
+          'Izin': '📋',
+          'Alpa': '❌'
+        };
+
+        return `
+          <div class="border-2 ${statusColors[item.status]} rounded-lg p-4 flex justify-between items-center">
+            <div class="flex-1">
+              <div class="font-bold text-lg">${statusIcons[item.status]} ${item.nama}</div>
+              <div class="text-sm">${item.status}</div>
+              ${item.keterangan ? `<div class="text-sm italic mt-1">${item.keterangan}</div>` : ''}
+            </div>
+            <button 
+              onclick="hapusAbsensi('${item.__backendId}')" 
+              class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition text-sm font-semibold"
+            >
+              🗑️ Hapus
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function hapusAbsensi(backendId) {
+      const record = allAbsensiData.find(item => item.__backendId === backendId);
+      if (!record) return;
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.delete(record);
+        if (!result.isOk) {
+          showError("Gagal menghapus data: " + result.error.message);
+        }
+      }
+    }
+
+    function kirimRekapWhatsApp() {
+      const filterTanggal = document.getElementById('filter-tanggal').value;
+      const filteredData = allAbsensiData.filter(item => item.tanggal === filterTanggal);
+
+      if (filteredData.length === 0) {
+        showError("Tidak ada data absensi untuk dikirim");
+        return;
+      }
+
+      const counts = {
+        Hadir: 0,
+        Sakit: 0,
+        Izin: 0,
+        Alpa: 0
+      };
+
+      filteredData.forEach(item => {
+        if (counts.hasOwnProperty(item.status)) {
+          counts[item.status]++;
+        }
+      });
+
+      const sortedData = [...filteredData].sort((a, b) => a.nama.localeCompare(b.nama));
+
+      let message = `*REKAP ABSENSI*\n`;
+      message += `Tanggal: ${formatTanggal(filterTanggal)}\n\n`;
+      message += `📊 *RINGKASAN*\n`;
+      message += `✅ Hadir: ${counts.Hadir}\n`;
+      message += `🤒 Sakit: ${counts.Sakit}\n`;
+      message += `📋 Izin: ${counts.Izin}\n`;
+      message += `❌ Alpa: ${counts.Alpa}\n`;
+      message += `Total: ${filteredData.length} siswa\n\n`;
+      message += `📝 *DETAIL ABSENSI*\n`;
+
+      sortedData.forEach((item, index) => {
+        const statusIcons = {
+          'Hadir': '✅',
+          'Sakit': '🤒',
+          'Izin': '📋',
+          'Alpa': '❌'
+        };
+        message += `${index + 1}. ${item.nama} - ${statusIcons[item.status]} ${item.status}`;
+        if (item.keterangan) {
+          message += ` (${item.keterangan})`;
+        }
+        message += `\n`;
+      });
+
+      const phoneNumber = '6285641121918';
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function formatTanggal(dateString) {
+      const date = new Date(dateString);
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return date.toLocaleDateString('id-ID', options);
+    }
+
+    function showSuccess() {
+      const successMsg = document.getElementById('success-message');
+      successMsg.classList.remove('hidden');
+      setTimeout(() => {
+        successMsg.classList.add('hidden');
+      }, 3000);
+    }
+
+    function showError(message) {
+      const errorMsg = document.getElementById('error-message');
+      errorMsg.textContent = `❌ ${message}`;
+      errorMsg.classList.remove('hidden');
+      setTimeout(() => {
+        errorMsg.classList.add('hidden');
+      }, 5000);
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99ca6a30175a4080',t:'MTc2MjgyODcyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

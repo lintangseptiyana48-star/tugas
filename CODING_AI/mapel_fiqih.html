@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiqih Quest - Game Pembelajaran Fiqih</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flip.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        .islamic-pattern {
+            background-image: radial-gradient(circle at 25% 25%, #f0f9ff 0%, transparent 50%),
+                              radial-gradient(circle at 75% 75%, #ecfdf5 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 to-teal-100 min-h-screen islamic-pattern">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-emerald-800 mb-2">🕌 Fiqih Quest</h1>
+            <p class="text-lg text-gray-700">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+            <p class="text-md text-gray-600 mt-2">Game Pembelajaran Fiqih - Hukum Islam</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-2 flex flex-wrap justify-center gap-2">
+                <button onclick="showSection('guide')" id="btn-guide" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 bg-emerald-600 text-white text-sm">
+                    🕌 Panduan
+                </button>
+                <button onclick="showSection('quiz')" id="btn-quiz" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-emerald-600 hover:bg-emerald-50 text-sm">
+                    🧠 Kuis
+                </button>
+                <button onclick="showSection('memory')" id="btn-memory" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-emerald-600 hover:bg-emerald-50 text-sm">
+                    🎯 Memory
+                </button>
+                <button onclick="showSection('practice')" id="btn-practice" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-emerald-600 hover:bg-emerald-50 text-sm">
+                    📚 Simulasi
+                </button>
+                <button onclick="showSection('prayer')" id="btn-prayer" class="px-4 py-2 rounded-lg font-semibold transition-all duration-300 text-emerald-600 hover:bg-emerald-50 text-sm">
+                    🕰️ Shalat
+                </button>
+            </div>
+        </div>
+
+        <!-- Guide Section -->
+        <div id="section-guide" class="fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+                <h2 class="text-3xl font-bold text-emerald-800 mb-6 text-center">🕌 Panduan Ibadah</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Thaharah -->
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">💧</div>
+                            <h3 class="text-xl font-bold text-blue-800">Thaharah</h3>
+                            <p class="text-sm text-gray-600">Bersuci</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Wudhu:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Niat</li>
+                                <li>Basuh muka 3x</li>
+                                <li>Basuh tangan sampai siku 3x</li>
+                                <li>Usap kepala 1x</li>
+                                <li>Basuh kaki sampai mata kaki 3x</li>
+                            </ul>
+                            <p class="mt-3"><strong>Tayammum:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Niat</li>
+                                <li>Tepuk tanah/debu</li>
+                                <li>Usap muka</li>
+                                <li>Usap kedua tangan</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Shalat -->
+                    <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🤲</div>
+                            <h3 class="text-xl font-bold text-emerald-800">Shalat</h3>
+                            <p class="text-sm text-gray-600">Rukun & Syarat</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Syarat Wajib:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Islam, Baligh, Berakal</li>
+                                <li>Suci dari hadas & najis</li>
+                                <li>Masuk waktu shalat</li>
+                                <li>Menghadap kiblat</li>
+                                <li>Menutup aurat</li>
+                            </ul>
+                            <p class="mt-3"><strong>Rukun Shalat:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Niat, Takbiratul ihram</li>
+                                <li>Berdiri (bagi yang mampu)</li>
+                                <li>Membaca Al-Fatihah</li>
+                                <li>Rukuk, I'tidal, Sujud, Duduk</li>
+                                <li>Tasyahud akhir, Salam</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Puasa -->
+                    <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🌙</div>
+                            <h3 class="text-xl font-bold text-purple-800">Puasa</h3>
+                            <p class="text-sm text-gray-600">Ramadhan & Sunnah</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Rukun Puasa:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Niat (sebelum subuh)</li>
+                                <li>Menahan diri dari makan, minum</li>
+                                <li>Menahan dari jimak</li>
+                                <li>Dari terbit fajar hingga maghrib</li>
+                            </ul>
+                            <p class="mt-3"><strong>Sunnah Puasa:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Sahur</li>
+                                <li>Ta'jil (buka puasa segera)</li>
+                                <li>Perbanyak dzikir & doa</li>
+                                <li>Tadarus Al-Quran</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Zakat -->
+                    <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">💰</div>
+                            <h3 class="text-xl font-bold text-yellow-800">Zakat</h3>
+                            <p class="text-sm text-gray-600">Mal & Fitrah</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Zakat Mal:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Emas/Perak: 2.5%</li>
+                                <li>Perdagangan: 2.5%</li>
+                                <li>Pertanian: 5-10%</li>
+                                <li>Ternak: sesuai jumlah</li>
+                            </ul>
+                            <p class="mt-3"><strong>Zakat Fitrah:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Wajib bagi setiap muslim</li>
+                                <li>2.5 kg beras/makanan pokok</li>
+                                <li>Dibayar sebelum shalat Ied</li>
+                                <li>Untuk fakir miskin</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Haji -->
+                    <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🕋</div>
+                            <h3 class="text-xl font-bold text-red-800">Haji</h3>
+                            <p class="text-sm text-gray-600">Rukun Islam ke-5</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Rukun Haji:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Ihram</li>
+                                <li>Wukuf di Arafah</li>
+                                <li>Thawaf Ifadhah</li>
+                                <li>Sa'i antara Shafa-Marwah</li>
+                                <li>Tahallul (cukur rambut)</li>
+                            </ul>
+                            <p class="mt-3"><strong>Syarat Wajib:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Islam, Baligh, Berakal</li>
+                                <li>Merdeka</li>
+                                <li>Mampu (istitha'ah)</li>
+                                <li>Mahram (bagi wanita)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Muamalah -->
+                    <div class="bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-lg p-6">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">🤝</div>
+                            <h3 class="text-xl font-bold text-indigo-800">Muamalah</h3>
+                            <p class="text-sm text-gray-600">Jual Beli & Akad</p>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-700">
+                            <p><strong>Syarat Jual Beli:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Penjual & pembeli baligh</li>
+                                <li>Barang halal & bermanfaat</li>
+                                <li>Harga jelas & wajar</li>
+                                <li>Saling ridha (tidak dipaksa)</li>
+                            </ul>
+                            <p class="mt-3"><strong>Yang Dilarang:</strong></p>
+                            <ul class="list-disc list-inside ml-2 text-xs">
+                                <li>Riba (bunga)</li>
+                                <li>Gharar (ketidakjelasan)</li>
+                                <li>Maysir (judi)</li>
+                                <li>Barang haram</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="section-quiz" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-emerald-800 mb-6 text-center">🧠 Kuis Fiqih</h2>
+                
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center space-x-4 bg-emerald-50 rounded-lg px-6 py-3">
+                        <span class="text-lg font-semibold text-emerald-800">Pertanyaan: <span id="quiz-current">1</span> / <span id="quiz-total">15</span></span>
+                        <span class="text-lg font-semibold text-emerald-800">Skor: <span id="quiz-score">0</span></span>
+                    </div>
+                </div>
+
+                <div id="quiz-content">
+                    <div id="quiz-question" class="bg-gray-50 rounded-lg p-6 mb-6">
+                        <!-- Quiz questions will be loaded here -->
+                    </div>
+
+                    <div id="quiz-options" class="space-y-3 mb-6">
+                        <!-- Quiz options will be loaded here -->
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="startQuiz()" id="start-quiz-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 pulse">
+                            🚀 Mulai Kuis
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden text-center">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-lg p-6 mb-4">
+                        <h3 class="text-2xl font-bold text-green-800 mb-2">📊 Hasil Kuis</h3>
+                        <p id="quiz-final-score" class="text-lg text-green-700 mb-2"></p>
+                        <p id="quiz-grade" class="text-xl font-bold"></p>
+                    </div>
+                    <button onclick="resetQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300">
+                        🔄 Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Memory Game Section -->
+        <div id="section-memory" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-emerald-800 mb-6 text-center">🎯 Memory Syariah</h2>
+                
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center space-x-4 bg-emerald-50 rounded-lg px-6 py-3">
+                        <span class="text-lg font-semibold text-emerald-800">Langkah: <span id="memory-moves">0</span></span>
+                        <span class="text-lg font-semibold text-emerald-800">Pasangan: <span id="memory-pairs">0</span>/8</span>
+                    </div>
+                </div>
+
+                <div id="memory-game" class="grid grid-cols-4 gap-4 max-w-2xl mx-auto mb-6">
+                    <!-- Memory cards will be generated here -->
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startMemoryGame()" id="start-memory-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 pulse">
+                        🎮 Mulai Game
+                    </button>
+                    <button onclick="resetMemoryGame()" id="reset-memory-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 ml-4 hidden">
+                        🔄 Reset
+                    </button>
+                </div>
+
+                <div id="memory-result" class="hidden text-center mt-6">
+                    <div class="bg-green-50 border-2 border-green-200 rounded-lg p-6">
+                        <h3 class="text-2xl font-bold text-green-800 mb-2">🎉 بارك الله فيك!</h3>
+                        <p id="memory-final-score" class="text-lg text-green-700"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Section -->
+        <div id="section-practice" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-emerald-800 mb-6 text-center">📚 Simulasi Ibadah</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <button onclick="startPractice('wudhu')" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-6 px-8 rounded-lg transition-all duration-300 transform hover:scale-105">
+                        <div class="text-4xl mb-2">💧</div>
+                        <h3 class="text-xl mb-2">Panduan Wudhu</h3>
+                        <p class="text-sm opacity-90">Pelajari tata cara wudhu step by step</p>
+                    </button>
+                    
+                    <button onclick="startPractice('tayammum')" class="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white font-bold py-6 px-8 rounded-lg transition-all duration-300 transform hover:scale-105">
+                        <div class="text-4xl mb-2">🏜️</div>
+                        <h3 class="text-xl mb-2">Panduan Tayammum</h3>
+                        <p class="text-sm opacity-90">Bersuci dengan tanah/debu</p>
+                    </button>
+                    
+                    <button onclick="startPractice('shalat')" class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold py-6 px-8 rounded-lg transition-all duration-300 transform hover:scale-105">
+                        <div class="text-4xl mb-2">🤲</div>
+                        <h3 class="text-xl mb-2">Panduan Shalat</h3>
+                        <p class="text-sm opacity-90">Gerakan dan bacaan shalat</p>
+                    </button>
+                    
+                    <button onclick="startPractice('doa')" class="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-lg transition-all duration-300 transform hover:scale-105">
+                        <div class="text-4xl mb-2">📿</div>
+                        <h3 class="text-xl mb-2">Doa Harian</h3>
+                        <p class="text-sm opacity-90">Doa sehari-hari dalam Islam</p>
+                    </button>
+                </div>
+
+                <div id="practice-content" class="hidden">
+                    <!-- Practice content will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Prayer Time Section -->
+        <div id="section-prayer" class="hidden">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-emerald-800 mb-6 text-center">🕰️ Waktu Shalat</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Prayer Times Display -->
+                    <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-emerald-800 mb-4 text-center">⏰ Jadwal Shalat Hari Ini</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">🌅 Subuh</span>
+                                <span class="text-emerald-600 font-bold" id="subuh-time">04:30</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">☀️ Dzuhur</span>
+                                <span class="text-emerald-600 font-bold" id="dzuhur-time">12:15</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">🌤️ Ashar</span>
+                                <span class="text-emerald-600 font-bold" id="ashar-time">15:30</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">🌅 Maghrib</span>
+                                <span class="text-emerald-600 font-bold" id="maghrib-time">18:45</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                                <span class="font-semibold text-gray-700">🌙 Isya</span>
+                                <span class="text-emerald-600 font-bold" id="isya-time">20:00</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="text-sm text-gray-600">Waktu shalat untuk Jakarta</p>
+                            <p class="text-xs text-gray-500 mt-1">*Sesuaikan dengan lokasi Anda</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Time & Next Prayer -->
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-6 text-center">
+                            <h3 class="text-lg font-bold text-blue-800 mb-2">🕐 Waktu Sekarang</h3>
+                            <div class="text-3xl font-bold text-blue-600 mb-2" id="current-time">--:--:--</div>
+                            <div class="text-sm text-gray-600" id="current-date">--</div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-6 text-center">
+                            <h3 class="text-lg font-bold text-green-800 mb-2">⏳ Shalat Selanjutnya</h3>
+                            <div class="text-xl font-bold text-green-600 mb-1" id="next-prayer">Dzuhur</div>
+                            <div class="text-lg text-gray-700" id="time-remaining">dalam 2 jam 30 menit</div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-purple-800 mb-3">📖 Adab Shalat</h3>
+                            <ul class="text-sm text-gray-700 space-y-1">
+                                <li>• Berwudhu dengan sempurna</li>
+                                <li>• Menghadap kiblat</li>
+                                <li>• Menutup aurat</li>
+                                <li>• Tempat yang bersih</li>
+                                <li>• Khusyu' dan tenang</li>
+                                <li>• Membaca dengan tartil</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz State
+        let quizState = {
+            score: 0,
+            currentQuestion: 0,
+            questions: [
+                {
+                    question: "Berapa jumlah rukun wudhu?",
+                    options: ["4 rukun", "5 rukun", "6 rukun", "7 rukun"],
+                    correct: 2
+                },
+                {
+                    question: "Apa yang dimaksud dengan tayammum?",
+                    options: ["Mandi besar", "Bersuci dengan air", "Bersuci dengan tanah/debu", "Membersihkan najis"],
+                    correct: 2
+                },
+                {
+                    question: "Berapa rakaat shalat Dzuhur?",
+                    options: ["2 rakaat", "3 rakaat", "4 rakaat", "5 rakaat"],
+                    correct: 2
+                },
+                {
+                    question: "Kapan waktu shalat Ashar dimulai?",
+                    options: ["Setelah matahari tergelincir", "Ketika bayangan sama panjang dengan bendanya", "Setelah matahari terbenam", "Setelah hilang mega merah"],
+                    correct: 1
+                },
+                {
+                    question: "Berapa persen zakat mal (emas/perak)?",
+                    options: ["2%", "2.5%", "5%", "10%"],
+                    correct: 1
+                },
+                {
+                    question: "Apa rukun haji yang dilakukan di Arafah?",
+                    options: ["Ihram", "Wukuf", "Thawaf", "Sa'i"],
+                    correct: 1
+                },
+                {
+                    question: "Berapa lama minimal menstruasi menurut jumhur ulama?",
+                    options: ["1 hari", "3 hari", "5 hari", "7 hari"],
+                    correct: 0
+                },
+                {
+                    question: "Apa yang membatalkan puasa?",
+                    options: ["Menelan ludah", "Bermimpi makan", "Makan dengan sengaja", "Bersin"],
+                    correct: 2
+                },
+                {
+                    question: "Berapa nisab zakat emas?",
+                    options: ["20 dinar", "85 gram", "200 dirham", "100 gram"],
+                    correct: 1
+                },
+                {
+                    question: "Apa syarat sah jual beli?",
+                    options: ["Ada barang saja", "Ada uang saja", "Saling ridha", "Ada saksi"],
+                    correct: 2
+                },
+                {
+                    question: "Kapan waktu shalat Maghrib berakhir?",
+                    options: ["Ketika hilang mega merah", "Tengah malam", "Sebelum subuh", "1 jam setelah maghrib"],
+                    correct: 0
+                },
+                {
+                    question: "Apa yang dimaksud dengan hadats kecil?",
+                    options: ["Junub", "Haid", "Buang air kecil", "Murtad"],
+                    correct: 2
+                },
+                {
+                    question: "Berapa kali thawaf dalam haji?",
+                    options: ["5 kali", "6 kali", "7 kali", "8 kali"],
+                    correct: 2
+                },
+                {
+                    question: "Apa hukum shalat Jumat bagi laki-laki mukallaf?",
+                    options: ["Sunnah", "Mustahab", "Fardhu ain", "Fardhu kifayah"],
+                    correct: 2
+                },
+                {
+                    question: "Berapa hari maksimal haid menurut jumhur ulama?",
+                    options: ["7 hari", "10 hari", "15 hari", "20 hari"],
+                    correct: 2
+                }
+            ]
+        };
+
+        // Memory Game State
+        let memoryState = {
+            cards: [
+                { id: 1, name: "💧 Wudhu", pair: "5 Rukun" },
+                { id: 2, name: "5 Rukun", pair: "💧 Wudhu" },
+                { id: 3, name: "🤲 Shalat", pair: "5 Waktu" },
+                { id: 4, name: "5 Waktu", pair: "🤲 Shalat" },
+                { id: 5, name: "🌙 Puasa", pair: "Ramadhan" },
+                { id: 6, name: "Ramadhan", pair: "🌙 Puasa" },
+                { id: 7, name: "💰 Zakat", pair: "2.5%" },
+                { id: 8, name: "2.5%", pair: "💰 Zakat" },
+                { id: 9, name: "🕋 Haji", pair: "Arafah" },
+                { id: 10, name: "Arafah", pair: "🕋 Haji" },
+                { id: 11, name: "🏜️ Tayammum", pair: "Tanah Suci" },
+                { id: 12, name: "Tanah Suci", pair: "🏜️ Tayammum" },
+                { id: 13, name: "📿 Dzikir", pair: "Tasbih" },
+                { id: 14, name: "Tasbih", pair: "📿 Dzikir" },
+                { id: 15, name: "🤝 Jual Beli", pair: "Saling Ridha" },
+                { id: 16, name: "Saling Ridha", pair: "🤝 Jual Beli" }
+            ],
+            flippedCards: [],
+            matchedPairs: 0,
+            moves: 0,
+            gameStarted: false
+        };
+
+        // Navigation Functions
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById('section-' + section).classList.remove('hidden');
+            document.getElementById('section-' + section).classList.add('fade-in');
+            
+            // Update button styles
+            document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white');
+                btn.classList.add('text-emerald-600', 'hover:bg-emerald-50');
+            });
+            
+            document.getElementById('btn-' + section).classList.remove('text-emerald-600', 'hover:bg-emerald-50');
+            document.getElementById('btn-' + section).classList.add('bg-emerald-600', 'text-white');
+
+            // Initialize prayer times if prayer section is shown
+            if (section === 'prayer') {
+                updatePrayerTimes();
+            }
+        }
+
+        // Quiz Functions
+        function startQuiz() {
+            document.getElementById('start-quiz-btn').style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (quizState.currentQuestion >= quizState.questions.length) {
+                endQuiz();
+                return;
+            }
+
+            const question = quizState.questions[quizState.currentQuestion];
+            
+            document.getElementById('quiz-question').innerHTML = `
+                <h4 class="text-lg font-bold text-gray-800 mb-4">Pertanyaan ${quizState.currentQuestion + 1}</h4>
+                <p class="text-gray-700">${question.question}</p>
+            `;
+
+            document.getElementById('quiz-options').innerHTML = question.options.map((option, index) => `
+                <button onclick="selectAnswer(${index})" class="w-full text-left bg-gray-50 hover:bg-emerald-50 border-2 border-gray-200 hover:border-emerald-300 rounded-lg p-4 transition-all duration-300">
+                    <span class="font-semibold text-emerald-600">${String.fromCharCode(65 + index)}.</span> ${option}
+                </button>
+            `).join('');
+
+            updateQuizUI();
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = quizState.questions[quizState.currentQuestion];
+            const isCorrect = selectedIndex === question.correct;
+            
+            if (isCorrect) {
+                quizState.score += 10;
+            }
+            
+            // Show feedback
+            const buttons = document.querySelectorAll('#quiz-options button');
+            buttons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('bg-green-100', 'border-green-400');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-red-100', 'border-red-400');
+                }
+                btn.disabled = true;
+            });
+            
+            setTimeout(() => {
+                quizState.currentQuestion++;
+                loadQuestion();
+            }, 1500);
+        }
+
+        function updateQuizUI() {
+            document.getElementById('quiz-current').textContent = quizState.currentQuestion + 1;
+            document.getElementById('quiz-total').textContent = quizState.questions.length;
+            document.getElementById('quiz-score').textContent = quizState.score;
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-content').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            const percentage = (quizState.score / (quizState.questions.length * 10)) * 100;
+            let grade = '';
+            let gradeColor = '';
+            
+            if (percentage >= 90) {
+                grade = 'A - ممتاز (Mumtaz) Excellent! 🏆';
+                gradeColor = 'text-green-600';
+            } else if (percentage >= 80) {
+                grade = 'B - جيد جداً (Jayyid Jiddan) Very Good! 👍';
+                gradeColor = 'text-blue-600';
+            } else if (percentage >= 70) {
+                grade = 'C - جيد (Jayyid) Good! 👌';
+                gradeColor = 'text-yellow-600';
+            } else {
+                grade = 'D - مقبول (Maqbul) Acceptable - Keep Learning! 📚';
+                gradeColor = 'text-red-600';
+            }
+            
+            document.getElementById('quiz-final-score').textContent = `Skor: ${quizState.score}/${quizState.questions.length * 10} (${percentage.toFixed(1)}%)`;
+            document.getElementById('quiz-grade').innerHTML = `<span class="${gradeColor}">${grade}</span>`;
+        }
+
+        function resetQuiz() {
+            quizState = {
+                score: 0,
+                currentQuestion: 0,
+                questions: quizState.questions
+            };
+            
+            document.getElementById('quiz-content').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('start-quiz-btn').style.display = 'inline-block';
+            
+            updateQuizUI();
+        }
+
+        // Memory Game Functions
+        function startMemoryGame() {
+            memoryState.gameStarted = true;
+            document.getElementById('start-memory-btn').classList.add('hidden');
+            document.getElementById('reset-memory-btn').classList.remove('hidden');
+            
+            // Shuffle cards
+            const shuffledCards = [...memoryState.cards].sort(() => Math.random() - 0.5).slice(0, 16);
+            
+            const gameBoard = document.getElementById('memory-game');
+            gameBoard.innerHTML = shuffledCards.map((card, index) => `
+                <div class="card-flip bg-emerald-100 rounded-lg p-4 cursor-pointer transform hover:scale-105 transition-all duration-300" onclick="flipCard(${index})" data-card-id="${card.id}" data-card-name="${card.name}" data-card-pair="${card.pair}">
+                    <div class="card-inner relative w-full h-16">
+                        <div class="card-front absolute inset-0 flex items-center justify-center bg-emerald-200 rounded-lg">
+                            <span class="text-2xl">🕌</span>
+                        </div>
+                        <div class="card-back absolute inset-0 flex items-center justify-center bg-white rounded-lg border-2 border-emerald-300">
+                            <span class="text-sm font-bold text-emerald-800 text-center">${card.name}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(index) {
+            if (!memoryState.gameStarted) return;
+            
+            const card = document.querySelectorAll('.card-flip')[index];
+            if (card.classList.contains('flipped') || memoryState.flippedCards.length >= 2) return;
+            
+            card.classList.add('flipped');
+            memoryState.flippedCards.push({
+                element: card,
+                name: card.dataset.cardName,
+                pair: card.dataset.cardPair
+            });
+            
+            if (memoryState.flippedCards.length === 2) {
+                memoryState.moves++;
+                document.getElementById('memory-moves').textContent = memoryState.moves;
+                
+                setTimeout(() => {
+                    checkMatch();
+                }, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = memoryState.flippedCards;
+            
+            if (card1.name === card2.pair || card1.pair === card2.name) {
+                // Match found
+                memoryState.matchedPairs++;
+                document.getElementById('memory-pairs').textContent = memoryState.matchedPairs;
+                
+                card1.element.style.opacity = '0.6';
+                card2.element.style.opacity = '0.6';
+                card1.element.style.pointerEvents = 'none';
+                card2.element.style.pointerEvents = 'none';
+                
+                if (memoryState.matchedPairs === 8) {
+                    endMemoryGame();
+                }
+            } else {
+                // No match
+                card1.element.classList.remove('flipped');
+                card2.element.classList.remove('flipped');
+            }
+            
+            memoryState.flippedCards = [];
+        }
+
+        function endMemoryGame() {
+            document.getElementById('memory-result').classList.remove('hidden');
+            
+            let performance = '';
+            if (memoryState.moves <= 20) performance = 'Masya Allah! Luar Biasa! 🏆';
+            else if (memoryState.moves <= 30) performance = 'Alhamdulillah! Bagus Sekali! 👍';
+            else if (memoryState.moves <= 40) performance = 'Barakallahu fiik! Cukup Baik! 👌';
+            else performance = 'Terus Belajar! Semangat! 💪';
+            
+            document.getElementById('memory-final-score').textContent = `Selesai dalam ${memoryState.moves} langkah! ${performance}`;
+        }
+
+        function resetMemoryGame() {
+            memoryState = {
+                cards: memoryState.cards,
+                flippedCards: [],
+                matchedPairs: 0,
+                moves: 0,
+                gameStarted: false
+            };
+            
+            document.getElementById('start-memory-btn').classList.remove('hidden');
+            document.getElementById('reset-memory-btn').classList.add('hidden');
+            document.getElementById('memory-result').classList.add('hidden');
+            document.getElementById('memory-game').innerHTML = '';
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-pairs').textContent = '0';
+        }
+
+        // Practice Functions
+        function startPractice(type) {
+            document.getElementById('practice-content').classList.remove('hidden');
+            
+            const practices = {
+                'wudhu': {
+                    title: '💧 Panduan Wudhu',
+                    steps: [
+                        'Niat: "Nawaitul wudhuu-a li raf\'il hadatsil ashghari fardhal lillaahi ta\'aala"',
+                        'Membaca Basmalah: "Bismillaahir rahmaanir rahiim"',
+                        'Membasuh kedua telapak tangan 3 kali',
+                        'Berkumur-kumur 3 kali',
+                        'Membersihkan hidung (istinsyaq) 3 kali',
+                        'Membasuh muka 3 kali dari telinga ke telinga, dahi ke dagu',
+                        'Membasuh tangan kanan sampai siku 3 kali',
+                        'Membasuh tangan kiri sampai siku 3 kali',
+                        'Mengusap kepala 1 kali',
+                        'Mengusap kedua telinga 1 kali',
+                        'Membasuh kaki kanan sampai mata kaki 3 kali',
+                        'Membasuh kaki kiri sampai mata kaki 3 kali',
+                        'Membaca doa setelah wudhu'
+                    ]
+                },
+                'tayammum': {
+                    title: '🏜️ Panduan Tayammum',
+                    steps: [
+                        'Niat: "Nawaitu at-tayammuma li raf\'il hadatsil ashghari fardhal lillaahi ta\'aala"',
+                        'Membaca Basmalah',
+                        'Menepuk kedua telapak tangan ke tanah/debu yang suci',
+                        'Mengusap seluruh muka dengan kedua telapak tangan',
+                        'Menepuk lagi kedua telapak tangan ke tanah',
+                        'Mengusap tangan kanan dengan tangan kiri dari ujung jari sampai siku',
+                        'Mengusap tangan kiri dengan tangan kanan dari ujung jari sampai siku',
+                        'Membaca doa setelah tayammum'
+                    ]
+                },
+                'shalat': {
+                    title: '🤲 Panduan Shalat',
+                    steps: [
+                        'Menghadap kiblat dan berdiri tegak',
+                        'Niat shalat sesuai waktu',
+                        'Takbiratul ihram: "Allaahu akbar" sambil mengangkat tangan',
+                        'Membaca doa iftitah (sunnah)',
+                        'Membaca Al-Fatihah',
+                        'Membaca surat pendek (rakaat 1 & 2)',
+                        'Rukuk sambil membaca tasbih',
+                        'I\'tidal (berdiri dari rukuk)',
+                        'Sujud pertama sambil membaca tasbih',
+                        'Duduk antara dua sujud',
+                        'Sujud kedua sambil membaca tasbih',
+                        'Berdiri untuk rakaat berikutnya atau duduk tasyahud',
+                        'Tasyahud akhir dan shalawat',
+                        'Salam ke kanan dan kiri'
+                    ]
+                },
+                'doa': {
+                    title: '📿 Doa Harian',
+                    steps: [
+                        'Doa Bangun Tidur: "Alhamdulillaahil ladzii ahyaanaa ba\'da maa amaatanaa wa ilaihin nusyuur"',
+                        'Doa Masuk Kamar Mandi: "Allaahumma innii a\'uudzu bika minal khubutsi wal khabaa-its"',
+                        'Doa Keluar Kamar Mandi: "Ghufraanak"',
+                        'Doa Sebelum Makan: "Bismillaahi wa \'alaa barakatillaahi"',
+                        'Doa Sesudah Makan: "Alhamdulillaahil ladzii ath\'amanaa wa saqaanaa wa ja\'alanaa muslimiin"',
+                        'Doa Keluar Rumah: "Bismillaahi tawakkaltu \'alallaahi laa haula wa laa quwwata illaa billaah"',
+                        'Doa Masuk Rumah: "Bismillaahi walajna wa bismillaahi kharajna wa \'alaa rabbinaa tawakkalnaa"',
+                        'Doa Sebelum Tidur: "Bismika rabbii wadha\'tu janbii wa bika arfa\'uh"'
+                    ]
+                }
+            };
+            
+            const practice = practices[type];
+            document.getElementById('practice-content').innerHTML = `
+                <div class="bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-lg p-6">
+                    <h3 class="text-2xl font-bold text-emerald-800 mb-6 text-center">${practice.title}</h3>
+                    <div class="space-y-4">
+                        ${practice.steps.map((step, index) => `
+                            <div class="bg-white rounded-lg p-4 border-l-4 border-emerald-500">
+                                <div class="flex items-start space-x-3">
+                                    <span class="bg-emerald-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">${index + 1}</span>
+                                    <p class="text-gray-700 flex-1">${step}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="text-center mt-6">
+                        <button onclick="document.getElementById('practice-content').classList.add('hidden')" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300">
+                            🏠 Kembali ke Menu
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Prayer Time Functions
+        function updatePrayerTimes() {
+            // Update current time
+            function updateCurrentTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('id-ID', { 
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                const dateString = now.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                document.getElementById('current-time').textContent = timeString;
+                document.getElementById('current-date').textContent = dateString;
+                
+                // Calculate next prayer
+                calculateNextPrayer(now);
+            }
+            
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+        }
+
+        function calculateNextPrayer(now) {
+            const prayerTimes = [
+                { name: 'Subuh', time: '04:30' },
+                { name: 'Dzuhur', time: '12:15' },
+                { name: 'Ashar', time: '15:30' },
+                { name: 'Maghrib', time: '18:45' },
+                { name: 'Isya', time: '20:00' }
+            ];
+            
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            for (let prayer of prayerTimes) {
+                const [hours, minutes] = prayer.time.split(':').map(Number);
+                const prayerMinutes = hours * 60 + minutes;
+                
+                if (currentTime < prayerMinutes) {
+                    const diff = prayerMinutes - currentTime;
+                    const diffHours = Math.floor(diff / 60);
+                    const diffMins = diff % 60;
+                    
+                    document.getElementById('next-prayer').textContent = prayer.name;
+                    document.getElementById('time-remaining').textContent = 
+                        `dalam ${diffHours > 0 ? diffHours + ' jam ' : ''}${diffMins} menit`;
+                    return;
+                }
+            }
+            
+            // If no prayer found today, next is Subuh tomorrow
+            const subuhTime = 4 * 60 + 30; // 04:30
+            const minutesUntilMidnight = (24 * 60) - currentTime;
+            const totalMinutes = minutesUntilMidnight + subuhTime;
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            
+            document.getElementById('next-prayer').textContent = 'Subuh (besok)';
+            document.getElementById('time-remaining').textContent = 
+                `dalam ${hours} jam ${minutes} menit`;
+        }
+
+        // Initialize
+        updateQuizUI();
+        document.getElementById('memory-moves').textContent = '0';
+        document.getElementById('memory-pairs').textContent = '0';
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987031e9d76d9fd7',t:'MTc1OTE5ODM0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
